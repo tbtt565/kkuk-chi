@@ -106,3 +106,27 @@ test('live update tells you when your session moved', () => {
   const ch = diffPicked(P, moved, [s.id]);
   assert.equal(ch[0].kind, 'room');
 });
+
+import { badgeTest, scanText, expiryDay } from '../js/guard.js';
+import { profilePrompt } from '../js/card.js';
+
+test('badge test flags contact details and confidential work, asks about sensitive topics', () => {
+  const f = badgeTest({ name: 'Jin', tagline: 'Reach me at jin@example.com or +82 10-1234-5678', tags: ['ADHD', 'dark patterns'], ask: 'my unpublished results', seek: '' });
+  const kinds = f.map((x) => x.kind);
+  assert.ok(kinds.includes('contact'));
+  assert.ok(kinds.includes('confidential'));
+  assert.ok(f.find((x) => x.kind === 'health').level === 'check');
+  assert.equal(badgeTest({ name: 'Jin', tagline: 'Psych × data', tags: ['dark patterns'], ask: 'shopper simulations', seek: 'ethicists' }).length, 0);
+  assert.equal(scanText('CHI 2026 had 2782 talks').length, 0); // years and counts are not phone numbers
+});
+
+test('consent and expiry travel with the card; prompts carry the privacy rules', () => {
+  const link = encodeCard('chi2026', { name: 'A' }, [1], { allowAi: false, expires: 21000 });
+  const c = decodeCard(link);
+  assert.equal(c.allowAi, false);
+  assert.equal(c.expires, 21000);
+  assert.equal(decodeCard(encodeCard('chi2026', { name: 'A' })).allowAi, true);
+  assert.ok(expiryDay(P.conf, 'week') > expiryDay(P.conf, 'never'));
+  assert.match(profilePrompt(P.conf), /name badge/);
+  assert.match(meetPrompt(P.conf, {}, { name: 'B' }), /Do not save anything about them to your memory/);
+});

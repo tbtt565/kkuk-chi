@@ -5,6 +5,7 @@
 // A card travels inside a link: #/c/<base64url JSON>. No server ever stores it.
 
 import { encodeIds, decodeIds } from './share.js';
+import { CARD_RULES, THIRD_PARTY_RULES } from './guard.js';
 
 export const LIMITS = { name: 30, tagline: 90, tag: 28, tags: 5, ask: 90, seek: 90, interests: 1200 };
 
@@ -36,6 +37,8 @@ export function profilePrompt(conf) {
     'You know me from our conversations. Write my attendee card: how I would like other researchers there to see me.',
     "Use what you already know about me. If you don't know much, keep it short and honest. Never invent publications, titles or achievements.",
     'Write it in my voice, in English, warm and specific rather than generic.',
+    '',
+    ...CARD_RULES,
     '',
     'REPLY WITH ONLY THIS JSON, in one code block:',
     '{',
@@ -79,10 +82,13 @@ function unb64url(text) {
   return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
 }
 
-/** Card payload. interests stay out of the link (they are long and only matter to you). */
-export function encodeCard(edition, profile, ids = []) {
+/**
+ * Card payload. Your interests text never goes into a link (it is long and only matters to you).
+ * Consent travels with the card: allowAi (may people ask their AI about me) and an expiry day.
+ */
+export function encodeCard(edition, profile, ids = [], { allowAi = true, expires = 0 } = {}) {
   const p = cleanProfile(profile);
-  const o = { v: 1, e: edition, n: p.name, l: p.tagline, g: p.tags, a: p.ask, k: p.seek, i: encodeIds(ids) };
+  const o = { v: 1, e: edition, n: p.name, l: p.tagline, g: p.tags, a: p.ask, k: p.seek, i: encodeIds(ids), q: allowAi ? '' : 0, x: expires || '' };
   for (const k of Object.keys(o)) if (o[k] === '' || (Array.isArray(o[k]) && !o[k].length)) delete o[k];
   return b64url(JSON.stringify(o));
 }
@@ -95,6 +101,8 @@ export function decodeCard(text) {
       edition: String(o.e || ''),
       profile: cleanProfile({ name: o.n, tagline: o.l, tags: o.g, ask: o.a, seek: o.k }),
       ids: decodeIds(o.i || ''),
+      allowAi: o.q !== 0,
+      expires: Number.isInteger(o.x) && o.x > 0 ? o.x : 0, // day number; 0 = no expiry
     };
   } catch {
     return null;
@@ -141,6 +149,8 @@ export function meetPrompt(conf, mine, theirs, { together = [], theirsOnly = [] 
     '',
     'MY CARD',
     card(mine) || '(I have no card yet. Use what you know about me.)',
+    '',
+    ...THIRD_PARTY_RULES,
     '',
     'You know me from our conversations. Using that, and only what is written above about them:',
     '1. In 2 sentences: where could our work or interests genuinely connect? Be specific, not flattering.',

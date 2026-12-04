@@ -9,6 +9,7 @@ import { loadProgramme, loadAbstracts, watchLive, diffPicked, EDITIONS, DEFAULT_
 import { kkukiSvg, ringSvg, stampSvg } from './kkuki.js';
 import { profilePrompt, parseProfile, cleanProfile, encodeCard, decodeCard, cardKey, inCommon, meetPrompt, recapPrompt } from './card.js';
 import qrcode from '../vendor/qrcode.js';
+import { badgeTest, adviceFor, EXPIRY, expiryDay } from './guard.js';
 
 const $ = (sel, el = document) => el.querySelector(sel);
 const main = $('#main');
@@ -340,6 +341,7 @@ function viewAi() {
     <h2><span class="n num">1</span> Let your AI introduce you</h2>
     <p class="fine">Copy this prompt into the AI that knows you best (one with memory or your past chats works best). It writes your attendee card: a tagline, interest tags, a conversation starter.</p>
     <div class="row"><button type="button" class="btn primary" data-act="copy-intro">Copy intro prompt</button>${aiLinks}</div>
+    ${receipt(['The intro prompt: the conference, the card format, and privacy rules your AI must follow'], ['Nothing about you: your AI fills that in from what it already knows'])}
     <details class="peek"><summary>See the intro prompt</summary><pre>${esc(profilePrompt(app.programme.conf))}</pre></details>
     <label for="intro-reply" class="lbl">Paste your AI’s answer</label>
     <textarea id="intro-reply" rows="4" placeholder="Paste the whole answer. Extra text around the JSON is fine."></textarea>
@@ -367,6 +369,10 @@ function viewAi() {
   <section class="card step" id="step2" ${app.lastPrompt ? '' : 'hidden'}>
     <h2><span class="n num">3</span> Ask your AI for a plan</h2>
     <p id="shortlist-info" class="fine">${app.lastPromptInfo || ''}</p>
+    ${receipt(
+      [prof ? 'Your card’s tagline, tags and “I’d love to meet”' : null, p.interests.trim() ? 'What you typed about your interests' : null, 'Your pace and days', 'About 90 session titles from the public programme'].filter(Boolean),
+      ['Not your name, your plan, your stamps or the people you met'],
+    )}
     <div class="row"><button type="button" class="btn primary" data-act="copy-prompt">Copy schedule prompt</button>${aiLinks}</div>
     <details class="peek"><summary>See exactly what you are copying</summary><pre id="prompt-text">${esc(app.lastPrompt || '')}</pre></details>
   </section>
@@ -400,10 +406,42 @@ function cardHtml(prof, { mine = false, compact = false, name = '' } = {}) {
   </figure>`;
 }
 
-function myCardUrl() {
+function shareOpts() {
+  return { plan: false, ai: true, exp: 'week', ...(app.state.prefs.share || {}) };
+}
+
+/** My card link, built from my own sharing choices (plan off by default: where you are is personal). */
+function myCardUrl(override = {}) {
   const prof = app.state.prefs.profile || { name: app.state.prefs.name };
+  const o = { ...shareOpts(), ...override };
   const base = `${location.origin}${location.pathname}`;
-  return `${base}#/c/${encodeCard(app.programme.edition, prof, pickedIds())}`;
+  return `${base}#/c/${encodeCard(app.programme.edition, prof, o.plan ? pickedIds() : [], { allowAi: o.ai, expires: expiryDay(app.programme.conf, o.exp) })}`;
+}
+
+// A receipt: exactly what leaves this device, and what does not.
+function receipt(inItems, outItems, note = '') {
+  return `<div class="receipt" role="note" aria-label="What leaves this device">
+    <p class="receipt-h">Receipt · what leaves this device</p>
+    <ul>${inItems.map((x) => `<li class="in">${x}</li>`).join('')}${outItems.map((x) => `<li class="out">${x}</li>`).join('')}</ul>
+    ${note ? `<p class="receipt-note">${note}</p>` : ''}
+  </div>`;
+}
+
+function shareReceipt(o) {
+  const pr = app.state.prefs.profile || {};
+  return receipt(
+    ['Your card: ' + ['name', 'tagline', 'tags', 'ask me about', 'I’d love to meet'].filter((f, i) => [pr.name, pr.tagline, pr.tags?.length, pr.ask, pr.seek][i]).join(', '), o.plan ? `Your plan: ${plural(pickedIds().length, 'session')} (when and where you’ll be)` : null, `Your choices: AI intros ${o.ai ? 'allowed' : 'not allowed'}, ${o.exp === 'never' ? 'no expiry' : 'expires ' + EXPIRY[o.exp].label}`].filter(Boolean),
+    [o.plan ? null : 'Not your plan', 'Not your interests text, stamps or the people you met'].filter(Boolean),
+    'The link itself is the card: there is no server copy to delete. Expiry is respected by Kkuk, but anyone can still read an old link.',
+  );
+}
+
+function badgeBox(prof) {
+  const found = badgeTest(prof);
+  if (!found.length) return `<p class="guard ok" role="status"><b>Badge test passed.</b> No contact details, confidential work or personal sensitive details found.</p>`;
+  return `<div class="guard warn" role="status"><p><b>Badge test: ${plural(found.length, 'thing')} to look at</b> before anyone scans your card.</p>
+    <ul>${found.map((f) => `<li class="${f.level}">${esc(adviceFor(f))}</li>`).join('')}</ul>
+    <p class="fine">Checked on your phone. Kkuk never blocks you: it’s your card. <a href="#/me">Edit my card</a></p></div>`;
 }
 
 function viewMe() {
@@ -413,6 +451,7 @@ function viewMe() {
     <section class="card empty-plan">${kkukiSvg('basic', 'tie', 80)}
       <p>Your card is written by your own AI: how you want other attendees to see you.</p>
       <div class="row"><a class="btn primary" href="#/ai">Let my AI introduce me</a></div></section>${footer()}`;
+  const o = shareOpts();
   const url = myCardUrl();
   let qr = '';
   try {
@@ -427,11 +466,21 @@ function viewMe() {
   const pr = cleanProfile(prof);
   return `
   <header class="page-head"><h1>My card</h1>
-    <p class="sub">Show it, swap it, put it on your badge. It carries your card and the sessions you planned, nothing else.</p></header>
+    <p class="sub">Show it, swap it, put it on your badge. You choose what it carries.</p></header>
   ${cardHtml(pr, { mine: true })}
-  ${qr ? `<div class="qr card"><div class="qr-img">${qr}</div><p class="fine">Let someone scan this to get your card and plan. They can keep it in their People.</p></div>` : ''}
+  ${badgeBox(pr)}
+  <form class="card share-opts" id="share-opts">
+    <h2 class="h-small">What my card shares</h2>
+    <label class="toggle"><input type="checkbox" name="plan" ${o.plan ? 'checked' : ''}><span><b>Include my plan</b><small>Anyone who scans it sees when and where you’ll be. Off by default.</small></span></label>
+    <label class="toggle"><input type="checkbox" name="ai" ${o.ai ? 'checked' : ''}><span><b>OK to ask their AI about me</b><small>Lets people use “Your AIs meet first” with your card. Their AI is told not to look you up or remember you.</small></span></label>
+    <label class="sel">Card expires <select name="exp">${Object.entries(EXPIRY)
+      .map(([k, v]) => `<option value="${k}" ${o.exp === k ? 'selected' : ''}>${v.label}</option>`)
+      .join('')}</select></label>
+    ${shareReceipt(o)}
+  </form>
+  ${qr ? `<div class="qr card"><div class="qr-img">${qr}</div><p class="fine">Let someone scan this to get your card${o.plan ? ' and plan' : ''}. They can keep it in their People.</p></div>` : ''}
   <div class="row actions"><button type="button" class="btn primary" data-act="share-card">Share my card</button><a class="btn" href="#/people">My people</a></div>
-  <details class="card peek"><summary>Edit my card</summary>
+  <details class="card peek" id="edit-card" ${badgeTest(pr).length ? 'open' : ''}><summary>Edit my card</summary>
     <form id="card-form" class="edit-card">
       <label>Name<input name="name" maxlength="30" value="${esc(pr.name)}"></label>
       <label>Tagline<input name="tagline" maxlength="90" value="${esc(pr.tagline)}"></label>
@@ -444,9 +493,13 @@ function viewMe() {
   ${footer()}`;
 }
 
+const expired = (card) => card.expires && Date.now() > card.expires * 86400000;
+
 function viewCard(payload) {
   const card = decodeCard(payload);
   if (!card) return `<p class="empty">This card link looks broken. Ask for it again.</p>${footer()}`;
+  if (expired(card))
+    return `<section class="card empty-plan">${kkukiSvg('sleepy', 'none', 70)}<h1>This card has expired</h1><p>Its owner chose to share it only until ${new Date(card.expires * 86400000).toLocaleDateString()}. Kkuk respects that.</p></section>${footer()}`;
   const ids = card.ids.filter((id) => app.byId.has(id));
   const list = ids.map((id) => app.byId.get(id)).sort((a, b) => a.s - b.s);
   const mine = app.state.prefs.profile || { tags: [] };
@@ -468,11 +521,12 @@ function viewCard(payload) {
           .join(' · ')}</p>`
       : ''
   }
-  ${meetBlock('pending')}
+  ${card.allowAi ? meetBlock('pending') : `<p class="guard info">${esc(card.profile.name || 'They')} prefer${card.profile.name ? 's' : ''} not to be looked up with AI. Say hi in person!</p>`}
   <div class="row actions">
     <button type="button" class="btn ${kept ? '' : 'primary'}" data-act="keep-card" ${kept ? 'disabled' : ''}>${kept ? 'In your people ✓' : 'Kkuk this card'}</button>
     ${newOnes.length ? `<button type="button" class="btn" data-act="take-all" data-ids="${newOnes.map((s) => s.id).join(',')}">Add their ${plural(newOnes.length, 'session')} to my plan</button>` : ''}
   </div>
+  <p class="fine">Kept cards stay only on this phone${card.expires ? ` and fade on ${new Date(card.expires * 86400000).toLocaleDateString()}, as their owner chose` : ''}.</p>
   ${list.length ? `<h2 class="h-small">Their plan</h2><ul class="slist">${list.map((s) => sessionRow(s, { showTime: true })).join('')}</ul>` : ''}
   ${footer()}`;
 }
@@ -494,7 +548,7 @@ function viewPeople() {
             return `<section class="person">${cardHtml(x.profile, { compact: true })}
               ${c.tags.length ? `<p class="fine">Both into ${c.tags.map((t) => '#' + esc(t)).join(' ')}</p>` : ''}
               ${same.length ? `<p class="fine"><b>Say hi at:</b> ${same.slice(0, 3).map((s) => `<a href="#/s/${s.id}">${esc(s.n)}</a> (${dayLabel(dayKey(s.s, tz()))} ${hm(s.s, tz())})`).join(', ')}</p>` : ''}
-              <p class="row"><button type="button" class="btn" data-act="meet" data-key="${key}">Ask my AI about ${esc(x.profile.name || 'them')}</button><button type="button" class="link danger" data-act="drop-card" data-key="${key}">Remove</button></p></section>`;
+              <p class="row">${x.allowAi === false ? '<span class="fine">Prefers no AI lookups</span>' : `<button type="button" class="btn" data-act="meet" data-key="${key}">Ask my AI about ${esc(x.profile.name || 'them')}</button>`}<button type="button" class="link danger" data-act="drop-card" data-key="${key}">Remove</button></p></section>`;
           })
           .join('')
       : `<section class="card empty-plan">${kkukiSvg('basic', 'none', 70)}<p>No cards yet. At CHI, scan someone’s Kkuk QR, or open a card link they send you.</p></section>`
@@ -516,6 +570,7 @@ function meetBlock(key) {
   return `<section class="card meet">
     <h2 class="meet-h">Your AIs meet first</h2>
     <p class="fine">Their AI wrote this card. Yours knows you. Copy this into your AI and it tells you where you two connect and how to open the conversation.</p>
+    ${receipt(['Their card, which they chose to share and to allow AI intros for', 'Sessions you will both attend, if they shared their plan', 'Your card'], ['No online lookup: your AI is told not to search for them', 'No memory: your AI is told not to save them'])}
     <div class="row"><button type="button" class="btn primary" data-act="meet" data-key="${key}">Ask my AI about them</button>
       <a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Claude ↗</a><a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini ↗</a></div>
   </section>`;
@@ -627,6 +682,13 @@ function viewAbout() {
     <p><b>Kkuk</b> (꾹, the sound of pressing a stamp firmly) started as a Korean web service that turns a trip plan made with your own AI into a phone-friendly page. This is its conference edition.</p>
     <p>Big conferences overload choice: at CHI, dozens of sessions run in parallel. Kkuk keeps the choosing with you and the AI you already trust, then gets out of the way: one session per slot, a reason for each pick, a stamp when you go.</p>
     <h2 class="h-small">Privacy</h2>
+    <p><b>Bring your own AI, keep your own data.</b> Kkuk’s guardrails:</p>
+    <ul>
+      <li><b>Badge test.</b> Your AI knows more about you than belongs on a badge. Kkuk checks your card on your phone for contact details, confidential work and personal sensitive details, and asks before you share. It never blocks you.</li>
+      <li><b>Receipts.</b> Every prompt and link shows exactly what leaves your device, and what doesn’t.</li>
+      <li><b>Consent travels with the card.</b> Your plan is off by default (where you’ll be is personal). You choose whether people may ask their AI about you, and when your card expires. Kept cards fade when their owners said so.</li>
+      <li><b>Third parties are protected in prompts.</b> When you ask your AI about someone, it is told not to look them up online or save them to memory.</li>
+    </ul>
     <ul>
       <li>No account, no cookies, no analytics, no ads.</li>
       <li>Kkuk never calls an AI. Your interests are only sent anywhere if you paste the prompt into your own AI.</li>
@@ -800,7 +862,10 @@ document.addEventListener('click', async (e) => {
     persist();
     if (name && app.state.prefs.profile) app.state.prefs.profile.name = name;
     persist();
-    const url = app.state.prefs.profile ? myCardUrl() : `${location.origin}${location.pathname}#/c/${encodeCard(app.programme.edition, { name }, pickedIds())}`;
+    const o = shareOpts();
+    const url = app.state.prefs.profile
+      ? myCardUrl({ plan: true })
+      : `${location.origin}${location.pathname}#/c/${encodeCard(app.programme.edition, { name }, pickedIds(), { allowAi: o.ai, expires: expiryDay(app.programme.conf, o.exp) })}`;
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
       try {
         await navigator.share({ title: 'My CHI plan', text: `${name ? name + '’s' : 'My'} plan for ${app.programme.conf.short}`, url });
@@ -833,13 +898,13 @@ document.addEventListener('click', async (e) => {
     app.state.prefs.profile = prof;
     persist();
     refreshScores();
-    $('#intro-out').innerHTML = cardHtml(prof, { mine: true, compact: true }) + '<p class="fine center">Saved. <a href="#/me">Open, edit or share your card →</a> Next: shape your week below.</p>';
-    toast('꾹! Your card is ready.');
-    $('#ai-form').scrollIntoView({ block: 'start' });
+    $('#intro-out').innerHTML = cardHtml(prof, { mine: true, compact: true }) + badgeBox(prof) + '<p class="fine center">Saved on this phone. <a href="#/me">Edit or share your card →</a> Next: shape your week below.</p>';
+    toast(badgeTest(prof).length ? 'Card ready. Have a look at the badge test.' : '꾹! Your card is ready.');
+    $('#intro-out .guard').scrollIntoView({ block: 'nearest' });
   } else if (act === 'meet') {
     const k = el.dataset.key;
     const who = k === 'pending' ? app.pendingCard : app.state.people[k];
-    if (!who) return;
+    if (!who || who.allowAi === false) return;
     toast((await copy(meetFor(who.profile, who.ids))) ? 'Copied. Paste it into your AI.' : 'Copy failed. Try again.');
   } else if (act === 'recap') {
     const stamped = pickedIds()
@@ -851,7 +916,7 @@ document.addEventListener('click', async (e) => {
   } else if (act === 'keep-card') {
     const card = app.pendingCard;
     if (!card) return;
-    app.state.people[cardKey(card.profile)] = { profile: card.profile, ids: card.ids, at: Date.now() };
+    app.state.people[cardKey(card.profile)] = { profile: card.profile, ids: card.ids, allowAi: card.allowAi, expires: card.expires, at: Date.now() };
     persist();
     toast(`Kkuk! ${card.profile.name || 'Their card'} is in your people.`);
     render.keepScroll = true;
@@ -938,6 +1003,13 @@ document.addEventListener('change', (e) => {
   if (e.target.id === 'type') {
     const list = $('#list');
     list.innerHTML = browseList(list.dataset.day, $('#q').value, e.target.value);
+  } else if (e.target.closest('#share-opts')) {
+    const f = new FormData($('#share-opts'));
+    app.state.prefs.share = { plan: f.get('plan') === 'on', ai: f.get('ai') === 'on', exp: f.get('exp') || 'week' };
+    persist();
+    render.keepScroll = true;
+    render.focus = false;
+    render();
   } else if (e.target.id === 'edition') {
     switchEdition(e.target.value);
   }
@@ -951,6 +1023,8 @@ async function start() {
   app.edition = EDITIONS[want] ? want : DEFAULT_EDITION;
   try {
     app.state = store.load(app.edition);
+    // Cards fade when their owners said so.
+    for (const [k, x] of Object.entries(app.state.people || {})) if (x.expires && Date.now() > x.expires * 86400000) delete app.state.people[k];
     setProgramme(await loadProgramme(app.edition));
   } catch (err) {
     main.innerHTML = `<section class="card"><h1>Can’t load the programme</h1><p>${esc(err.message)}</p><p>Check your connection and reload.</p></section>`;

@@ -31,23 +31,23 @@
 
 **Full description (max 500 words):**
 
-A conference app can't run a personal AI for every attendee, and it shouldn't hold what that AI would need to know about you. But most CHI attendees already talk to an AI every day that does know them: ChatGPT, Claude or Gemini, with memory and months of conversations. Kkuk for CHI is built on that observation. It never calls an AI itself. It writes prompts you paste into your own AI, and turns the answers into things you can use and show. Your personal AI becomes a way to express who you are.
+A conference app can't run a personal AI for every attendee, and it shouldn't hold what that AI would need to know about you. But most CHI attendees already talk to an AI every day that does know them: ChatGPT, Claude or Gemini, with memory and months of conversations. Kkuk for CHI never calls an AI itself. It writes prompts you paste into yours, and turns the answers into things you can use and show. Your personal AI becomes a way to express who you are.
 
-1. Your AI introduces you. One prompt asks the AI that knows you to write your attendee card, in your voice: a tagline, interest tags, "ask me about", and "I'd love to meet". It becomes a shareable card with a QR code.
+1. Your AI introduces you. The AI that knows you writes your attendee card in your voice: a tagline, interest tags, "ask me about", "I'd love to meet". It becomes a shareable card with a QR code.
 
-2. Your AI plans your week. Up to 27 sessions run at the same time. Kkuk ranks all ~450 sessions on your phone (TF-IDF over titles, keywords and abstracts) and shortlists about 90, so the prompt fits any AI. Your AI picks one session per slot, explains each pick, and adds one deliberate wildcard outside your bubble. Pasting the answer back fills your plan; clashes appear as a single decision: "which one would you regret missing more?"
+2. Your AI plans your week. Up to 27 sessions run at once. Kkuk ranks all ~450 sessions on your phone and shortlists about 90, so the prompt fits any AI. Your AI picks one session per slot, explains each pick, and adds one deliberate wildcard outside your bubble. Clashes appear as one decision: "which would you regret missing more?"
 
-3. Your AIs meet first. When you swap cards by QR or link, Kkuk shows what you have in common and the sessions you'll both attend. One tap copies a prompt with their card (written by their AI) and yours. Your AI, which knows you, tells you where your work genuinely connects, three openers in your voice, and where to catch them. Two personal AIs broker an introduction without any server, directory or matching algorithm.
+3. Your AIs meet first. Swap cards by QR or link and Kkuk shows what you share and where you'll both be. One tap copies a prompt with their card (written by their AI) and yours; your AI, which knows you, explains where your work genuinely connects and suggests openers in your voice. Two personal AIs broker an introduction with no server, directory or matching algorithm.
 
-4. Kkuk what you make it to. "Kkuk" (꾹) is the Korean sound of pressing a stamp. Stamp the sessions you actually attend; afterwards, your AI turns your stamps into a recap and follow-up threads.
+4. Guardrails: bring your own AI, keep your own data. Your AI knows more about you than belongs on a badge. Kkuk runs a badge test on your card, on your phone, for contact details, confidential work and personal sensitive details, and asks rather than blocks. Every prompt and link shows a receipt of exactly what leaves your device. Consent travels with your card: your plan is off by default, you decide whether people may ask their AI about you, and your card expires when you say. Prompts about other people tell the AI not to look them up or remember them.
 
-Also: browse and search the whole week, session pages with abstracts and ACM DL links, calendar export, shareable plans, offline support for conference Wi-Fi, light and dark mode. During CHI, Kkuk polls the official version.json every minute and warns you if a session in your plan changes room or time.
+5. Kkuk what you make it to. "Kkuk" (꾹) is the Korean sound of pressing a stamp. Stamp the sessions you attend; afterwards your AI turns them into a recap.
 
-Privacy by design: no accounts, cookies, analytics, ads or backend. It is a static site. Everything personal stays in your browser's storage; you can read every prompt before copying it, and nothing leaves your device unless you paste it into your own AI. Share links carry only card fields and session ids.
+Also: whole-week search, abstracts and ACM DL links, calendar export, offline support for conference Wi-Fi, dark mode, and live updates: Kkuk polls the official version.json every minute and warns you if a session in your plan changes room or time.
 
-Kkuk began as a Korean service that turns AI-made travel itineraries into phone-friendly pages. This edition brings the same idea to CHI: your AI does the knowing, Kkuk does the organising, and you do the meeting.
+No accounts, cookies, analytics, ads or backend: it is a static site, and everything personal stays in your browser. Kkuk began as a Korean service for AI-made travel itineraries; here, your AI does the knowing, Kkuk does the organising, and you do the meeting.
 
-(단어 수 약 440)
+(단어 수 약 465개)
 
 **Third-party libraries, APIs, models, AI tools:**
 - CHI programme feed (chidigitalexperience.org), CC BY-NC-SA 4.0, attributed in the app
@@ -56,7 +56,7 @@ Kkuk began as a Korean service that turns AI-made travel itineraries into phone-
 - No AI model or API is called by the app. Users paste prompts into an AI assistant of their own choice.
 - Development: built with help from Claude (Anthropic) as a coding assistant.
 
-**Personal data handling:** None collected. No accounts, cookies, analytics or server-side storage. Plan, stamps, card and collected cards are stored in the user's own browser (localStorage) and can be deleted with one button ("Forget everything on this device"). Shared links contain only the card fields the user chose and session ids. The app's only network requests are its own static files and the public CHI programme feed.
+**Personal data handling:** Privacy guardrails are a core feature ("bring your own AI, keep your own data"): an on-device badge test checks the AI-written card for contact details, confidential work and personal sensitive details before sharing; every prompt and link shows a receipt of what leaves the device; consent travels with each card (plan off by default, opt-out of AI intros, expiry); prompts that carry another attendee's card tell the AI not to look them up or save them to memory. Beyond that, nothing is collected. No accounts, cookies, analytics or server-side storage. Plan, stamps, card and collected cards are stored in the user's own browser (localStorage) and can be deleted with one button ("Forget everything on this device"). Shared links contain only the card fields the user chose and session ids. The app's only network requests are its own static files and the public CHI programme feed.
 
 **Accessibility (optional):** Semantic landmarks and headings, skip link, focus moved to the page heading on navigation, visible focus rings, aria-pressed toggles, live-region announcements, 44px+ tap targets, prefers-reduced-motion and dark mode supported. Every AI step has a manual alternative (type your interests yourself, browse and kkuk sessions directly).
 

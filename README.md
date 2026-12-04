@@ -26,6 +26,15 @@ So Kkuk never calls an AI. It writes prompts you paste into yours, and turns the
 - Works offline once opened (service worker), installable (PWA), light and dark mode.
 - **Live programme updates:** polls the organisers' `version.json` once a minute (cache-busted), fetches the immutable revision file when it moves, slims it on the phone, and tells you if a session in *your* plan changed room or time.
 
+## Privacy guardrails: bring your own AI, keep your own data
+
+Your AI knows more about you than belongs on a conference badge. Kkuk adds guardrails around every hand-off between you, your AI, and other people:
+
+- **Badge test.** The card your AI writes is checked on your phone for contact details, ID numbers, addresses, confidential or unpublished work, and personal sensitive details (health, beliefs, identity, family, immigration, money). Research topics are legitimate, so it asks "your research, or you?" and never blocks: it's your card.
+- **Privacy rules inside the prompts.** The intro prompt tells your AI to write only what belongs on a name badge. Any prompt that carries someone else's card tells your AI not to look them up online and not to save them to memory.
+- **Receipts.** Every copy button and share link shows what leaves your device, and what does not.
+- **Consent travels with the card.** Your plan (where and when you'll be) is off by default on your card. You choose whether people may ask their AI about you, and when your card expires. Cards that disallow AI intros hide that feature; expired cards stop opening and fade from People.
+
 ## Privacy and data protection
 
 - No account, no cookies, no analytics, no ads, no backend. It is a static site.
