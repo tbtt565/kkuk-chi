@@ -10,6 +10,7 @@ import { kkukiSvg, ringSvg, stampSvg } from './kkuki.js';
 import { profilePrompt, parseProfile, cleanProfile, encodeCard, decodeCard, cardKey, inCommon, meetPrompt, recapPrompt } from './card.js';
 import qrcode from '../vendor/qrcode.js';
 import { badgeTest, adviceFor, EXPIRY, expiryDay } from './guard.js';
+import { COMFORT, comfortRules } from './comfort.js';
 
 const $ = (sel, el = document) => el.querySelector(sel);
 const main = $('#main');
@@ -150,7 +151,7 @@ function footer() {
   const c = app.programme.conf;
   return `<footer class="foot">
     <p>Programme data © ACM ${esc(c.short)}, licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener">CC BY-NC-SA 4.0</a>.</p>
-    <p><a href="#/about">About, privacy &amp; data</a> · No account, no tracking: your plan stays on this device.</p>
+    <p><a href="#/about">About, privacy &amp; data</a>${c.a11y ? ` · <a href="${esc(c.a11y)}" rel="noopener" target="_blank">Venue accessibility</a>` : ''} · No account, no tracking: your plan stays on this device.</p>
   </footer>`;
 }
 
@@ -327,9 +328,7 @@ function viewAi() {
   const ds = days().filter((d) => app.programme.sessions.some((s) => s.c.length && dayKey(s.s, tz()) === d));
   const chosen = p.days?.length ? p.days : ds;
   const r = app.aiReply;
-  const aiLinks = `<a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a>
-      <a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Claude ↗</a>
-      <a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini ↗</a>`;
+  const aiLinks = (which) => aiButtons(which);
   return `
   <header class="page-head">
     <p class="eyebrow">Bring your own AI</p>
@@ -340,7 +339,7 @@ function viewAi() {
   <section class="card step" id="step1">
     <h2><span class="n num">1</span> Let your AI introduce you</h2>
     <p class="fine">Copy this prompt into the AI that knows you best (one with memory or your past chats works best). It writes your attendee card: a tagline, interest tags, a conversation starter.</p>
-    <div class="row"><button type="button" class="btn primary" data-act="copy-intro">Copy intro prompt</button>${aiLinks}</div>
+    <div class="row"><button type="button" class="btn primary" data-act="copy-intro">Copy intro prompt</button>${aiLinks('intro')}</div>
     ${receipt(['The intro prompt: the conference, the card format, and privacy rules your AI must follow'], ['Nothing about you: your AI fills that in from what it already knows'])}
     <details class="peek"><summary>See the intro prompt</summary><pre>${esc(profilePrompt(app.programme.conf))}</pre></details>
     <label for="intro-reply" class="lbl">Paste your AI’s answer</label>
@@ -363,6 +362,11 @@ function viewAi() {
     <fieldset class="chips"><legend>Days you are there</legend>
       ${ds.map((d) => `<label class="chip"><input type="checkbox" name="day" value="${d}" ${chosen.includes(d) ? 'checked' : ''}><span>${dayLabel(d)}</span></label>`).join('')}
     </fieldset>
+    <fieldset class="chips"><legend>Make it work for me <small class="fine">optional, only goes into your prompts</small></legend>
+      ${Object.entries(COMFORT)
+        .map(([k, v]) => `<label class="chip"><input type="checkbox" name="comfort" value="${k}" ${(p.comfort || []).includes(k) ? 'checked' : ''}><span>${esc(v.label)}</span></label>`)
+        .join('')}
+    </fieldset>
     <button class="btn primary wide" type="submit">Make my schedule prompt</button>
   </form>
 
@@ -370,10 +374,10 @@ function viewAi() {
     <h2><span class="n num">3</span> Ask your AI for a plan</h2>
     <p id="shortlist-info" class="fine">${app.lastPromptInfo || ''}</p>
     ${receipt(
-      [prof ? 'Your card’s tagline, tags and “I’d love to meet”' : null, p.interests.trim() ? 'What you typed about your interests' : null, 'Your pace and days', 'About 90 session titles from the public programme'].filter(Boolean),
+      [prof ? 'Your card’s tagline, tags and “I’d love to meet”' : null, p.interests.trim() ? 'What you typed about your interests' : null, 'Your pace and days', p.comfort?.length ? 'Your “make it work for me” choices' : null, 'About 90 session titles from the public programme'].filter(Boolean),
       ['Not your name, your plan, your stamps or the people you met'],
     )}
-    <div class="row"><button type="button" class="btn primary" data-act="copy-prompt">Copy schedule prompt</button>${aiLinks}</div>
+    <div class="row"><button type="button" class="btn primary" data-act="copy-prompt">Copy schedule prompt</button>${aiLinks('schedule')}</div>
     <details class="peek"><summary>See exactly what you are copying</summary><pre id="prompt-text">${esc(app.lastPrompt || '')}</pre></details>
   </section>
 
@@ -561,9 +565,41 @@ function meetFor(profile, ids) {
   const label = (s) => `${s.n} (${dayLabel(dayKey(s.s, tz()))} ${hm(s.s, tz())}, ${roomOf(s)})`;
   const theirs = ids.map((id) => app.byId.get(Number(id))).filter(Boolean).sort((a, b) => a.s - b.s);
   return meetPrompt(app.programme.conf, app.state.prefs.profile || {}, profile, {
+    comfort: comfortRules(app.state.prefs.comfort, 'meet'),
     together: theirs.filter((s) => mineIds.has(s.id)).map(label),
     theirsOnly: theirs.filter((s) => !mineIds.has(s.id)).slice(0, 8).map(label),
   });
+}
+
+// One tap: open your AI with the prompt already typed in (where the AI supports it), and copy it too.
+const AIS = {
+  chatgpt: { label: 'ChatGPT', base: 'https://chatgpt.com/', q: (t) => `https://chatgpt.com/?q=${encodeURIComponent(t)}` },
+  claude: { label: 'Claude', base: 'https://claude.ai/new', q: (t) => `https://claude.ai/new?q=${encodeURIComponent(t)}` },
+  gemini: { label: 'Gemini', base: 'https://gemini.google.com/app', q: null },
+};
+function aiButtons(which) {
+  return Object.entries(AIS)
+    .map(([k, v]) => `<button type="button" class="btn" data-act="open-ai" data-ai="${k}" data-which="${esc(which)}" aria-label="Open ${v.label} with this prompt">${v.label} ↗</button>`)
+    .join('');
+}
+function promptFor(which) {
+  if (which === 'intro') return profilePrompt(app.programme.conf);
+  if (which === 'schedule') return app.lastPrompt || '';
+  if (which === 'recap') return recapText();
+  if (which.startsWith('meet:')) {
+    const k = which.slice(5);
+    const who = k === 'pending' ? app.pendingCard : app.state.people[k];
+    return who && who.allowAi !== false ? meetFor(who.profile, who.ids) : '';
+  }
+  return '';
+}
+function recapText() {
+  const stamped = pickedIds()
+    .filter((x) => app.state.stamps[x])
+    .map((x) => app.byId.get(x))
+    .sort((a, b) => a.s - b.s)
+    .map((s) => `${s.n}: ${s.c.slice(0, 3).map((c) => app.programme.contents[c]?.ti).filter(Boolean).join('; ')}`);
+  return recapPrompt(app.programme.conf, app.state.prefs.profile, stamped, comfortRules(app.state.prefs.comfort, 'recap'));
 }
 
 function meetBlock(key) {
@@ -571,8 +607,7 @@ function meetBlock(key) {
     <h2 class="meet-h">Your AIs meet first</h2>
     <p class="fine">Their AI wrote this card. Yours knows you. Copy this into your AI and it tells you where you two connect and how to open the conversation.</p>
     ${receipt(['Their card, which they chose to share and to allow AI intros for', 'Sessions you will both attend, if they shared their plan', 'Your card'], ['No online lookup: your AI is told not to search for them', 'No memory: your AI is told not to save them'])}
-    <div class="row"><button type="button" class="btn primary" data-act="meet" data-key="${key}">Ask my AI about them</button>
-      <a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT ↗</a><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Claude ↗</a><a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini ↗</a></div>
+    <div class="row"><button type="button" class="btn primary" data-act="meet" data-key="${key}">Copy for my AI</button>${aiButtons('meet:' + key)}</div>
   </section>`;
 }
 
@@ -650,7 +685,7 @@ function viewPlan() {
   ${daysHtml}
   ${
     stamped
-      ? `<section class="card recap"><h2>Your CHI, told by your AI</h2><p class="fine">You stamped ${plural(stamped, 'session')}. Send them to the AI that knows you: it writes your recap and the threads worth following up.</p><div class="row"><button type="button" class="btn primary" data-act="recap">Copy recap prompt</button></div></section>`
+      ? `<section class="card recap"><h2>Your CHI, told by your AI</h2><p class="fine">You stamped ${plural(stamped, 'session')}. Send them to the AI that knows you: it writes your recap and the threads worth following up.</p><div class="row"><button type="button" class="btn primary" data-act="recap">Copy recap prompt</button>${aiButtons('recap')}</div></section>`
       : ''
   }
   <p class="center"><button type="button" class="link danger" data-act="clear">Clear my plan</button></p>
@@ -808,11 +843,12 @@ function makePrompt(form) {
   const interests = ($('#interests')?.value || '').slice(0, 4000);
   const pace = form.querySelector('input[name=pace]:checked')?.value || 'balanced';
   const ds = [...form.querySelectorAll('input[name=day]:checked')].map((i) => i.value);
-  app.state.prefs = { ...app.state.prefs, interests, pace, days: ds };
+  const comfort = [...form.querySelectorAll('input[name=comfort]:checked')].map((i) => i.value);
+  app.state.prefs = { ...app.state.prefs, interests, pace, days: ds, comfort };
   persist();
   refreshScores();
   const cands = shortlist(app.programme, app.scores, { days: ds });
-  app.lastPrompt = buildPrompt(app.programme, cands, { interests, profile: app.state.prefs.profile, pace, days: ds });
+  app.lastPrompt = buildPrompt(app.programme, cands, { interests, profile: app.state.prefs.profile, pace, days: ds, comfort: comfortRules(comfort, 'plan') });
   app.lastPromptInfo = `Your phone shortlisted ${cands.length} of ${app.programme.sessions.length} sessions${app.index?.withAbstracts ? ' (reading titles and abstracts)' : ''}. The prompt is about ${Math.round(app.lastPrompt.length / 4 / 100) / 10}k tokens.`;
   $('#prompt-text').textContent = app.lastPrompt;
   $('#shortlist-info').textContent = app.lastPromptInfo;
@@ -907,12 +943,16 @@ document.addEventListener('click', async (e) => {
     if (!who || who.allowAi === false) return;
     toast((await copy(meetFor(who.profile, who.ids))) ? 'Copied. Paste it into your AI.' : 'Copy failed. Try again.');
   } else if (act === 'recap') {
-    const stamped = pickedIds()
-      .filter((x) => app.state.stamps[x])
-      .map((x) => app.byId.get(x))
-      .sort((a, b) => a.s - b.s)
-      .map((s) => `${s.n}: ${s.c.slice(0, 3).map((c) => app.programme.contents[c]?.ti).filter(Boolean).join('; ')}`);
-    toast((await copy(recapPrompt(app.programme.conf, app.state.prefs.profile, stamped))) ? 'Recap prompt copied. Paste it into your AI.' : 'Copy failed.');
+    toast((await copy(recapText())) ? 'Recap prompt copied. Paste it into your AI.' : 'Copy failed.');
+  } else if (act === 'open-ai') {
+    const ai = AIS[el.dataset.ai];
+    const text = promptFor(el.dataset.which);
+    if (!ai || !text) return toast('Make the prompt first.');
+    // Long prompts (the schedule) don't fit in a link: open the AI and paste.
+    const url = ai.q && text.length < 6000 ? ai.q(text) : ai.base;
+    window.open(url, '_blank', 'noopener'); // open first: browsers only allow it right after the tap
+    const ok = await copy(text);
+    toast(url === ai.base ? (ok ? `Copied. Paste it into ${ai.label}.` : `Open ${ai.label} and paste the prompt.`) : `Opening ${ai.label} with your prompt. It’s copied too.`);
   } else if (act === 'keep-card') {
     const card = app.pendingCard;
     if (!card) return;

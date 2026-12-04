@@ -22,6 +22,7 @@ So Kkuk never calls an AI. It writes prompts you paste into yours, and turns the
 - Session pages with talks, authors, abstracts, award badges, ACM DL links, "from your people" (who you know plans to be there).
 - Attendee card with QR code; People: cards you collected, shared interests, sessions in common.
 - Share your plan + card as a link; copy someone else's sessions into your plan.
+- One tap opens ChatGPT or Claude with the prompt already typed in (and copies it too); long prompts are copied for pasting.
 - Calendar export (.ics, one session or the whole plan, UTC times).
 - Works offline once opened (service worker), installable (PWA), light and dark mode.
 - **Live programme updates:** polls the organisers' `version.json` once a minute (cache-busted), fetches the immutable revision file when it moves, slims it on the phone, and tells you if a session in *your* plan changed room or time.
@@ -43,9 +44,11 @@ Your AI knows more about you than belongs on a conference badge. Kkuk adds guard
 - A shared card link carries only the card fields and session ids. Long free-text interests never go into links.
 - The only network requests are the app's own files and the public CHI programme feed.
 
-## Accessibility
+## Inclusion and accessibility
 
-Semantic landmarks and headings, skip link, focus management on navigation, visible focus rings, `aria-pressed` toggles, live-region toasts, 44px+ tap targets, respects `prefers-reduced-motion` and `prefers-color-scheme`. Every AI step can be done by typing instead (the "write it yourself" path).
+Conferences are hardest for the people who find small talk hard, are new, speak English as a second language, or need quiet. Kkuk's **"Make it work for me"** options (small talk is hard for me · English isn't my first language · I need regular breaks · it's my first CHI) flow into every prompt, so your AI plans gentler days, writes low-pressure openers in simple English, and explains jargon. They stay on your phone and only travel inside prompts you copy. The badge test protects people from exposing sensitive identity details, Kkuk is free (works with any AI's free tier), needs no account, works offline, and links the venue's accessibility information.
+
+Automated audit (axe-core 4, WCAG 2.1 AA + best practices): 0 violations on all screens in light and dark mode. Semantic landmarks and headings, skip link, focus management on navigation, visible focus rings, `aria-pressed` toggles, live-region toasts, 44px+ tap targets, respects `prefers-reduced-motion` and `prefers-color-scheme`. Every AI step can be done by typing instead (the "write it yourself" path).
 
 ## What is functional vs mocked
 

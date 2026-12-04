@@ -134,7 +134,7 @@ export function inCommon(mine, theirs, myIds, theirIds) {
 // --- The kick: your AIs meet before you do. ---
 // Two cards, each written by its owner's own AI. Your AI (which knows you) reads theirs
 // and tells you why you two should talk and how to open. No server ever matches anyone.
-export function meetPrompt(conf, mine, theirs, { together = [], theirsOnly = [] } = {}) {
+export function meetPrompt(conf, mine, theirs, { together = [], theirsOnly = [], comfort = [] } = {}) {
   const card = (p) =>
     [p.name && `Name: ${p.name}`, p.tagline && `Tagline: ${p.tagline}`, p.tags?.length && `Interests: ${p.tags.join(', ')}`, p.ask && `Ask me about: ${p.ask}`, p.seek && `Wants to meet: ${p.seek}`]
       .filter(Boolean)
@@ -157,6 +157,7 @@ export function meetPrompt(conf, mine, theirs, { together = [], theirsOnly = [] 
     '2. Three openers I could actually say to them in the coffee line, in my voice.',
     '3. One thing I could offer them, and one thing I could ask them for.',
     '4. Where and when to catch them (use the sessions above if any).',
+    ...comfort,
     'Keep it short. Do not invent facts about them.',
   ]
     .filter((x) => x !== null)
@@ -164,7 +165,7 @@ export function meetPrompt(conf, mine, theirs, { together = [], theirsOnly = [] 
 }
 
 // After the conference: your stamps become a story, told by the AI that knows you.
-export function recapPrompt(conf, mine, stamped) {
+export function recapPrompt(conf, mine, stamped, comfort = []) {
   return [
     `I just got back from ${conf.name} (${conf.short}, ${conf.location}).`,
     mine?.tagline ? `About me: ${mine.tagline}${mine.tags?.length ? ` (${mine.tags.join(', ')})` : ''}` : 'You know me from our conversations.',
@@ -176,5 +177,6 @@ export function recapPrompt(conf, mine, stamped) {
     '1. Write my CHI recap in my voice: 5 short lines I could post, no hashtags spam.',
     '2. Three threads from these sessions worth following up for my own work, with one concrete next step each.',
     '3. One question I should have asked but did not.',
+    ...comfort,
   ].join('\n');
 }

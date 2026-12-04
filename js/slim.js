@@ -21,6 +21,7 @@ export function slimProgramme(feed, { edition = '', revision = 0 } = {}) {
     year: c.year || null,
     location: str(c.location),
     url: str(c.url),
+    a11y: str(c.accessibilityFaqUrl),
     tzOffset: Number.isFinite(c.timeZoneOffset) ? c.timeZoneOffset : 0, // minutes east of UTC
     tzName: str(c.timeZoneName),
     start: c.startDate || null,

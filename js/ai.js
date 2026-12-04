@@ -53,7 +53,7 @@ export function slotLabel(programme, s) {
   return `${dow(dayKey(s.s, tz))} ${hm(s.s, tz)}`;
 }
 
-export function buildPrompt(programme, candidates, { interests = '', profile = null, pace = 'balanced', days = [] } = {}) {
+export function buildPrompt(programme, candidates, { interests = '', profile = null, pace = 'balanced', days = [], comfort = [] } = {}) {
   const about = [
     profile?.tagline ? `Me in one line: ${profile.tagline}` : '',
     profile?.tags?.length ? `My interests: ${profile.tags.join(', ')}` : '',
@@ -82,6 +82,7 @@ export function buildPrompt(programme, candidates, { interests = '', profile = n
     'RULES',
     `- Days I am there: ${dayText}.`,
     `- ${PACES[pace]?.rule || PACES.balanced.rule}`,
+    ...comfort.map((r) => `- ${r}`),
     '- Never pick two sessions in the same time slot (same day and start time).',
     '- Include exactly one "wildcard": a session outside my usual topic that could surprise me. Mark it with "wildcard": true.',
     '- For each pick, write why in plain English, max 20 words, speaking to me ("you").',
