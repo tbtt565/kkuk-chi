@@ -1,0 +1,14 @@
+{
+  "name": "kkuk-chi",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Kkuk for CHI: plan your conference days with your own AI. No accounts, no tracking.",
+  "license": "MIT",
+  "scripts": {
+    "data": "node tools/build-data.mjs chi2026",
+    "data:sandbox": "node tools/build-data.mjs sandbox",
+    "test": "node --test tests/*.test.js",
+    "start": "python3 -m http.server 8080"
+  }
+}

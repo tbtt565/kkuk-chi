@@ -1,0 +1,71 @@
+# Kkuk for CHI
+
+**Your AI already knows you. Let it introduce you, plan your CHI, and meet other people's AIs before you do.**
+
+Kkuk (꾹, the sound of pressing a stamp firmly) started as a Korean web service that turns a trip plan made with *your own* AI into a phone-friendly page. This is its conference edition, built for the CHI 2027 Digital Experience Competition.
+
+## The idea: bring your own AI
+
+A conference app can't run a personal AI for every attendee, and it shouldn't hold what that AI would need to know about you. But most attendees already talk to an AI every day that *does* know them: ChatGPT, Claude, Gemini, with memory and months of conversations.
+
+So Kkuk never calls an AI. It writes prompts you paste into yours, and turns the answers into things you can use and show:
+
+1. **Your AI introduces you.** It writes your attendee card in your voice: a tagline, interest tags, "ask me about", "I'd love to meet". Your card is how you show up at CHI.
+2. **Your AI plans your week.** Up to 27 sessions run at once. Kkuk shortlists ~90 of ~450 sessions *on your phone*, your AI picks one per slot with a reason for each, plus one deliberate wildcard outside your bubble.
+3. **Your AIs meet first.** Swap cards by QR or link. Kkuk builds a prompt from their card (written by their AI) and yours; your AI tells you where you genuinely connect, three openers in your voice, and where to catch them.
+4. **Kkuk what you make it to.** Stamp the sessions you actually attend. Afterwards, your AI turns your stamps into a recap and next steps.
+
+## Features
+
+- Browse by day and time slot, with search across the whole week (titles, authors, affiliations, rooms) and type filter.
+- Choice-overload aware: each slot shows 5 sessions first (your matches on top), the rest one tap away; clashes in your plan are shown as one decision ("which would you regret missing more?").
+- Session pages with talks, authors, abstracts, award badges, ACM DL links, "from your people" (who you know plans to be there).
+- Attendee card with QR code; People: cards you collected, shared interests, sessions in common.
+- Share your plan + card as a link; copy someone else's sessions into your plan.
+- Calendar export (.ics, one session or the whole plan, UTC times).
+- Works offline once opened (service worker), installable (PWA), light and dark mode.
+- **Live programme updates:** polls the organisers' `version.json` once a minute (cache-busted), fetches the immutable revision file when it moves, slims it on the phone, and tells you if a session in *your* plan changed room or time.
+
+## Privacy and data protection
+
+- No account, no cookies, no analytics, no ads, no backend. It is a static site.
+- Nothing you write leaves your device unless you paste it into your own AI yourself. You can read every prompt before copying it.
+- Your plan, stamps, card and collected cards live in `localStorage` on your device. "Forget everything on this device" deletes them.
+- A shared card link carries only the card fields and session ids. Long free-text interests never go into links.
+- The only network requests are the app's own files and the public CHI programme feed.
+
+## Accessibility
+
+Semantic landmarks and headings, skip link, focus management on navigation, visible focus rings, `aria-pressed` toggles, live-region toasts, 44px+ tap targets, respects `prefers-reduced-motion` and `prefers-color-scheme`. Every AI step can be done by typing instead (the "write it yourself" path).
+
+## What is functional vs mocked
+
+Everything listed above is functional against the real CHI 2026 programme (and the organisers' sandbox feed, selectable on the About page). Nothing is mocked. The CHI 2027 feed plugs in by changing `DEFAULT_EDITION` in `js/data.js` once it is published (April 2027); the live-update path is already exercised against the 2026 and sandbox feeds.
+
+## Run it
+
+No build step. Any static server:
+
+```sh
+python3 -m http.server 8080      # then open http://localhost:8080
+npm test                          # unit tests (Node 20+)
+npm run data                      # re-download and slim the CHI 2026 programme
+```
+
+## How it is built
+
+| File | What |
+| --- | --- |
+| `js/slim.js` | Turns the official feed (12 MB) into the app's shape (0.9 MB, ~300 KB gzipped). Shared by the build script and the browser. |
+| `js/data.js` | Loading, offline cache, live `version.json` polling, "your session moved" diff. |
+| `js/search.js` | On-device TF-IDF ranking over sessions, talks, keywords and abstracts. |
+| `js/ai.js` | Shortlist + schedule prompt; forgiving parser for the AI's reply (JSON, smart quotes, plain lists). |
+| `js/card.js` | Attendee card: intro prompt, parser, link encoding, "in common", the AI handshake and recap prompts. |
+| `js/main.js` | The app: hash routes, views, actions. Plain ES modules, no framework. |
+| `js/share.js`, `js/ics.js`, `js/store.js` | Share links, calendar files, local storage. |
+
+## Licences
+
+- Code: MIT (see `LICENSE`).
+- Programme data in `data/`: © ACM CHI, licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). See `data/LICENCE.md`. Kkuk for CHI is non-commercial.
+- Space Grotesk font: SIL Open Font License 1.1. QR code generator (`vendor/qrcode.js`): MIT, © Kazuhiko Arase.

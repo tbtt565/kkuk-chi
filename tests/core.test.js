@@ -1,0 +1,108 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { encodeIds, decodeIds } from '../js/share.js';
+import { parseReply, shortlist, buildPrompt } from '../js/ai.js';
+import { buildIndex, score, tokens } from '../js/search.js';
+import { buildIcs } from '../js/ics.js';
+import { parseProfile, encodeCard, decodeCard, inCommon, meetPrompt, cardKey } from '../js/card.js';
+import { slimProgramme } from '../js/slim.js';
+import { diffPicked } from '../js/data.js';
+import { dayKey, hm } from '../js/util.js';
+
+const P = JSON.parse(readFileSync(new URL('../data/chi2026.json', import.meta.url)));
+const SANDBOX = JSON.parse(readFileSync(new URL('../data/sandbox.json', import.meta.url)));
+
+test('ids survive the share link', () => {
+  const ids = [225011, 214933, 225153, 214933];
+  assert.deepEqual(decodeIds(encodeIds(ids)), [214933, 225011, 225153]);
+  assert.deepEqual(decodeIds('!!..##'), []);
+});
+
+test('AI reply: JSON in a code block, with chatter, smart quotes and trailing commas', () => {
+  const [a, b] = P.sessions.filter((s) => s.c.length);
+  const text = `Sure!\n\`\`\`json\n{“picks”:[{“id”:${a.id},“why”:“Great fit”,},{"id":${b.id},"why":"Wildcard!","wildcard":true},{"id":999999999,"why":"made up"}],"note":"Rest on Wednesday",}\n\`\`\`\nEnjoy!`;
+  const r = parseReply(text, P);
+  assert.deepEqual(r.picks.map((p) => p.id), [a.id, b.id]);
+  assert.equal(r.picks[1].wildcard, true);
+  assert.deepEqual(r.unknown, [999999999]);
+  assert.equal(r.note, 'Rest on Wednesday');
+});
+
+test('AI reply: plain list fallback when there is no JSON', () => {
+  const s = P.sessions.find((x) => x.c.length);
+  const r = parseReply(`1. ${s.id} — because you love agents\n2. nothing here`, P);
+  assert.equal(r.picks.length, 1);
+  assert.match(r.picks[0].why, /agents/);
+});
+
+test('shortlist respects days and finds relevant sessions', () => {
+  const idx = buildIndex(P);
+  const scores = score(idx, 'dark patterns persuasion consumer shopping');
+  const day = dayKey(P.sessions[0].s, P.conf.tzOffset);
+  const list = shortlist(P, scores, { days: [day] });
+  assert.ok(list.length > 0);
+  assert.ok(list.every((s) => dayKey(s.s, P.conf.tzOffset) === day));
+  const all = shortlist(P, scores, {});
+  assert.ok(all.length <= 90);
+  const prompt = buildPrompt(P, all, { interests: 'dark patterns', pace: 'light' });
+  assert.match(prompt, /at most 2 sessions per day/);
+  assert.match(prompt, new RegExp(String(all[0].id)));
+});
+
+test('tokens stem plurals', () => {
+  assert.deepEqual(tokens('Agents designing'), ['agent', 'design']);
+});
+
+test('conference-local time is used, not the phone time zone', () => {
+  const s = P.sessions.find((x) => x.n === 'Opening Plenary & Keynote');
+  assert.equal(hm(s.s, P.conf.tzOffset), '10:30');
+});
+
+test('ics has UTC times and folded lines', () => {
+  const s = P.sessions.find((x) => x.c.length > 3);
+  const ics = buildIcs(P, [s.id], { [s.id]: 'why, with; punctuation' });
+  assert.match(ics, /DTSTART:\d{8}T\d{6}Z/);
+  assert.ok(ics.split('\r\n').every((l) => new TextEncoder().encode(l).length <= 75));
+  assert.ok(ics.includes('why\\, with\\; punctuation'));
+});
+
+test('card from an AI answer, through a link and back', () => {
+  const prof = parseProfile('Here:\n```json\n{"name":"Jin","tagline":"Psych × data","tags":["dark patterns","LLM agents"],"askMeAbout":"shopper sims","lookingFor":"ethicists","interests":"long text"}\n```');
+  assert.equal(prof.name, 'Jin');
+  const link = encodeCard('chi2026', prof, [214933, 225011]);
+  assert.match(link, /^[A-Za-z0-9_-]+$/);
+  const back = decodeCard(link);
+  assert.equal(back.profile.tagline, 'Psych × data');
+  assert.equal(back.profile.interests, ''); // long interests stay private
+  assert.deepEqual(back.ids, [214933, 225011]);
+  assert.equal(decodeCard('not-a-card'), null);
+  assert.equal(cardKey(prof), cardKey({ ...prof }));
+});
+
+test('in common + the AI handshake prompt', () => {
+  const me = { tags: ['dark patterns', 'LLM agents'] };
+  const them = { name: 'Alex', tags: ['Dark Patterns', 'e-commerce'] };
+  const c = inCommon(me, them, [1, 2, 3], [3, 4]);
+  assert.deepEqual(c.tags, ['Dark Patterns']);
+  assert.deepEqual(c.sessions, [3]);
+  const pr = meetPrompt(P.conf, me, them, { together: ['Session A'] });
+  assert.match(pr, /THEIR CARD\nName: Alex/);
+  assert.match(pr, /\n\nSESSIONS WE WILL BOTH BE AT\n- Session A/);
+});
+
+test('sandbox feed (nulls, long author lists, odd scripts) slims and indexes', () => {
+  assert.ok(SANDBOX.sessions.length > 400);
+  const idx = buildIndex(SANDBOX);
+  assert.ok(idx.docs.size === SANDBOX.sessions.length);
+  const r = slimProgramme({ conference: null, sessions: [{ id: 1, name: null, timeSlotId: 9, contentIds: null }], timeSlots: [{ id: 9, startDate: 1, endDate: 2 }] });
+  assert.equal(r.programme.sessions[0].n, 'Untitled session');
+});
+
+test('live update tells you when your session moved', () => {
+  const s = P.sessions[3];
+  const moved = structuredClone(P);
+  moved.sessions[3].r = Object.keys(P.rooms).map(Number).find((r) => r !== s.r);
+  const ch = diffPicked(P, moved, [s.id]);
+  assert.equal(ch[0].kind, 'room');
+});
