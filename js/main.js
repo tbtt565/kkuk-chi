@@ -11,7 +11,6 @@ import { profilePrompt, parseProfile, cleanProfile, encodeCard, decodeCard, card
 import qrcode from '../vendor/qrcode.js';
 import { badgeTest, adviceFor, EXPIRY, expiryDay } from './guard.js';
 import { COMFORT, LANGUAGES, comfortRules as baseRules } from './comfort.js';
-import { bubble, hiSummary, HI_SCALE } from './insight.js';
 const comfortRules = (keys, kind) => baseRules(keys, kind, app.state.prefs.lang);
 
 const $ = (sel, el = document) => el.querySelector(sel);
@@ -236,7 +235,6 @@ function viewHome() {
       <span class="kick-go">What left this phone →</span>
     </a>
   </section>
-  <a class="card why-link" href="#/why"><b>Why it works</b><span>Each feature follows a finding from psychology and HCI research, from the liking gap to the replicant effect. See the evidence →</span></a>
 
   ${
     ids.length
@@ -270,39 +268,25 @@ function startDemo() {
   };
   const idx = ensureIndex();
   const overall = score(idx, profile.interests + ' ' + profile.tags.join(' '));
-  // Talk sessions only (poster halls and receptions would swamp the example), three slots a day for three days.
   const byDay = new Map();
   for (const s of app.programme.sessions) {
-    if (!s.c.length || !/paper|panel|journal|keynote/i.test(typeOf(s).n)) continue;
+    const sc = overall.get(s.id) || 0;
+    if (!s.c.length || !sc) continue;
     const k = dayKey(s.s, tz());
     if (!byDay.has(k)) byDay.set(k, new Map());
     const slots = byDay.get(k);
-    if (!slots.has(s.s)) slots.set(s.s, []);
-    slots.get(s.s).push({ s, sc: overall.get(s.id) || 0 });
+    if (!slots.has(s.s) || slots.get(s.s).sc < sc) slots.set(s.s, { s, sc });
   }
   const picks = {};
-  const why = (s) => {
-    const tag = profile.tags.map((t) => [t, score(idx, t).get(s.id) || 0]).sort((a, b) => b[1] - a[1])[0];
-    return `Example reason: one of the closest matches to #${tag[1] ? tag[0] : profile.tags[0]} that day.`;
-  };
-  [...byDay].sort().slice(0, 3).forEach(([, slots], day) => {
-    const ranked = [...slots.values()].map((l) => l.sort((a, b) => b.sc - a.sc)).filter((l) => l[0].sc > 0).sort((a, b) => b[0].sc - a[0].sc);
-    const best = ranked.slice(0, 3);
-    for (const l of best) picks[l[0].s.id] = { at: Date.now(), why: why(l[0].s) };
-    const taken = best.map((l) => l[0].s);
-    const others = [...slots.values()].flat().filter((x) => !picks[x.s.id]);
-    // Day 1: two good sessions at once, so the "which would you regret missing more?" question shows.
-    if (day === 0) {
-      const rival = others.filter((x) => x.sc > 0 && taken.some((t) => overlaps(t, x.s))).sort((a, b) => b.sc - a.sc)[0];
-      if (rival) picks[rival.s.id] = { at: Date.now(), why: why(rival.s) };
+  let first = null;
+  for (const [, slots] of [...byDay].sort().slice(0, 3)) {
+    const best = [...slots.values()].sort((a, b) => b.sc - a.sc).slice(0, 3).sort((a, b) => a.s.s - b.s.s);
+    for (const { s } of best) {
+      const tag = profile.tags.map((t) => [t, score(idx, t).get(s.id) || 0]).sort((a, b) => b[1] - a[1])[0];
+      picks[s.id] = { at: Date.now(), why: `Example reason: one of the closest matches to #${tag[1] ? tag[0] : profile.tags[0]} that day.` };
+      first ??= s.id;
     }
-    // Day 2: one wildcard from outside the bubble (the least related papers session), in a free slot.
-    if (day === 1) {
-      const wild = others.filter((x) => x.s.c.length >= 3 && !taken.some((t) => overlaps(t, x.s))).sort((a, b) => a.sc - b.sc)[0];
-      if (wild) picks[wild.s.id] = { at: Date.now(), wildcard: true, why: 'Example wildcard: far from your interests, on purpose. New ideas come from outside your bubble.' };
-    }
-  });
-  const first = Object.keys(picks).map((id) => app.byId.get(Number(id))).sort((a, b) => a.s - b.s)[0]?.id;
+  }
   const pickIds = Object.keys(picks).map(Number);
   const alex = { name: 'Alex (example)', tagline: 'I design checkout flows that don’t trick people', tags: ['dark patterns', 'e-commerce', 'design ethics'], ask: 'my audit of 200 shopping apps', seek: 'psychologists who model how people choose', langs: ['English', '한국어', 'Deutsch'] };
   const sam = { name: 'Sam (example)', tagline: 'Accessible maps for blind travellers', tags: ['accessibility', 'navigation'], ask: 'audio wayfinding', seek: 'people testing with real users' };
@@ -311,8 +295,8 @@ function startDemo() {
     picks,
     stamps: first ? { [first]: Date.now() } : {},
     people: {
-      [cardKey(alex)]: { profile: alex, ids: pickIds.slice(0, 2), allowAi: true, at: Date.now(), hi: { before: 2, after: 4 } },
-      [cardKey(sam)]: { profile: sam, ids: [], allowAi: false, at: Date.now() - 1, hi: { before: 3 } },
+      [cardKey(alex)]: { profile: alex, ids: pickIds.slice(0, 2), allowAi: true, at: Date.now() },
+      [cardKey(sam)]: { profile: sam, ids: [], allowAi: false, at: Date.now() - 1 },
     },
     ledger: [],
     prefs: { interests: '', pace: 'balanced', days: [], name: 'Mina', lang: '한국어', profile, comfort: ['smalltalk', 'english', 'first'], share: { plan: false, ai: true, exp: 'week' } },
@@ -676,36 +660,14 @@ function viewCard(payload) {
   ${footer()}`;
 }
 
-// Hi check: guess before you say hi, say how it went after. People usually guess too low
-// (Epley & Schroeder 2014; Boothby et al. 2018). Seeing your own numbers is the gentlest proof.
-function hiCheck(key, x) {
-  const h = x.hi || {};
-  const who = esc(x.profile.name || 'them');
-  const scale = (stage) =>
-    `<div class="hi-scale" role="group" aria-label="${stage === 'before' ? 'My guess' : 'How it went'}, from 1 to 5">${HI_SCALE.map((l, i) => `<button type="button" class="hi-n num" data-act="hi" data-key="${key}" data-stage="${stage}" data-v="${i + 1}" aria-label="${i + 1} of 5: ${l}">${i + 1}</button>`).join('')}</div><p class="hi-ends" aria-hidden="true"><span>Awkward</span><span>Great</span></p>`;
-  let body;
-  if (h.before && h.after) {
-    const d = h.after - h.before;
-    body = `<p><b class="num">You guessed ${h.before}. It went ${h.after}.</b> ${d > 0 ? 'Better than you expected. That is the usual pattern: before talking to someone new, people guess too low.' : d === 0 ? 'Just as you expected.' : 'Harder than you expected. It happens, and it says little about the next one.'} <a href="#/why">Why?</a></p>
-      <button type="button" class="link" data-act="hi-reset" data-key="${key}">Start over</button>`;
-  } else if (h.before) {
-    body = `<p>You guessed <b class="num">${h.before}</b> (${HI_SCALE[h.before - 1].toLowerCase()}). After you’ve talked to ${who}: how did it go?</p>${scale('after')}`;
-  } else {
-    body = `<p>Before you say hi to ${who}: how do you think it will go? Your guess stays on this phone.</p>${scale('before')}`;
-  }
-  return `<div class="hicheck"><h2 class="h-small">Hi check</h2>${body}</div>`;
-}
-
 function viewPeople() {
   const people = Object.entries(app.state.people).sort((a, b) => b[1].at - a[1].at);
-  const hs = hiSummary(app.state.people);
   const me = app.state.prefs.profile;
   const myIds = pickedIds();
   return `
   <header class="page-head"><h1>People</h1>
     <p class="sub">Cards you kkuk’d from other attendees. No server, no directory: you swap cards in person or by link, like business cards.</p></header>
   ${me ? `<div class="row actions"><a class="btn primary" href="#/me">Show my card</a></div>` : `<div class="row actions"><a class="btn primary" href="#/ai">Make my card with my AI</a></div>`}
-  ${hs ? `<p class="why-box"><b>Hi check so far:</b> you guessed <b class="num">${hs.guess}</b> out of 5 on average. It went <b class="num">${hs.went}</b>. ${hs.went > hs.guess ? '<a href="#/why">Why people guess too low →</a>' : '<a href="#/why">The research behind this →</a>'}</p>` : ''}
   ${
     people.length
       ? people
@@ -717,7 +679,6 @@ function viewPeople() {
               ${c.langs?.length ? `<p class="fine"><b>You both speak ${c.langs.map(esc).join(', ')}.</b></p>` : ''}
               ${same.length ? `<p class="fine"><b>Say hi at:</b> ${same.slice(0, 3).map((s) => `<a href="#/s/${s.id}">${esc(s.n)}</a> (${dayLabel(dayKey(s.s, tz()))} ${hm(s.s, tz())})`).join(', ')}</p>` : ''}
               ${x.allowAi === false ? `<p class="guard info">${esc(x.profile.name || 'They')} prefer${x.profile.name ? 's' : ''} not to be looked up with AI. Say hi in person!</p>` : `<details class="meet-d"><summary>Ask my AI about ${esc(x.profile.name || 'them')}</summary>${meetBlock(key)}</details>`}
-              ${hiCheck(key, x)}
               <p class="row"><button type="button" class="link danger" data-act="drop-card" data-key="${key}">Remove card</button></p></section>`;
           })
           .join('')
@@ -799,17 +760,6 @@ function replyPreview(r) {
     <button type="button" class="btn primary wide" data-act="accept-reply">Kkuk all ${sess.length} into my plan</button>`;
 }
 
-// Bubble meter: how far the plan reaches beyond what you already care about. Worked out on the phone.
-function bubbleBox() {
-  const b = bubble(pickedIds().map((id) => ({ id, wildcard: app.state.picks[id]?.wildcard })), app.scores, topScoreCut());
-  if (!b) return '';
-  const seg = (k) => (b[k] ? `<span class="b-${k}" style="flex:${b[k]}"></span>` : '');
-  return `<section class="card bubble"><h2 class="h-small">Bubble meter</h2>
-    <div class="bubble-bar" aria-hidden="true">${seg('close')}${seg('stretch')}${seg('outside')}</div>
-    <p class="bubble-key num"><span><i class="sw b-close" aria-hidden="true"></i><b>${b.close}</b> close to your interests</span> <span><i class="sw b-stretch" aria-hidden="true"></i><b>${b.stretch}</b> a stretch</span> <span><i class="sw b-outside" aria-hidden="true"></i><b>${b.outside}</b> outside your bubble</span></p>
-    <p class="fine">${b.outside ? 'Good: new ideas tend to arrive from outside your usual circle.' : 'Everything here is near what you already know. Consider one wildcard: new ideas tend to arrive from outside your usual circle.'} Worked out on your phone from your card and interests. <a href="#/why">Why?</a></p></section>`;
-}
-
 function viewPlan() {
   const ids = pickedIds();
   if (!ids.length)
@@ -861,7 +811,6 @@ function viewPlan() {
     <p class="fine">The link carries your card${app.state.prefs.profile ? '' : ' (just the name, if you add one)'} and the session numbers. Anyone with it sees your plan, can copy sessions into theirs and keep your card. ${app.state.prefs.profile ? '' : '<a href="#/ai">Let your AI write your card</a> to make it yours.'}</p>
     <div class="row"><button type="button" class="btn primary" data-act="share-go">Copy link</button></div>
   </div>
-  ${bubbleBox()}
   ${daysHtml}
   ${
     stamped
@@ -896,8 +845,6 @@ function viewAbout() {
   <section class="card prose">
     <p><b>Kkuk</b> (꾹, the sound of pressing a stamp firmly) started as a Korean web service that turns a trip plan made with your own AI into a phone-friendly page. This is its conference edition.</p>
     <p>Big conferences overload choice: at CHI, dozens of sessions run in parallel. Kkuk keeps the choosing with you and the AI you already trust, then gets out of the way: one session per slot, a reason for each pick, a stamp when you go.</p>
-    <h2 class="h-small">Research</h2>
-    <p>Each design choice follows a finding from social psychology, HCI or data science: <a href="#/why">why it works</a>.</p>
     <h2 class="h-small">Privacy</h2>
     <p><b>Bring your own AI, keep your own data.</b> Kkuk’s guardrails:</p>
     <ul>
@@ -938,58 +885,6 @@ function viewAbout() {
   ${footer()}`;
 }
 
-// Why it works: every design choice traced to a finding. Honest about what is not yet tested.
-function viewWhy() {
-  const item = (h, body, cite) => `<section class="card prose why-card"><h2>${h}</h2>${body}<p class="cite">${cite}</p></section>`;
-  return `
-  <header class="page-head"><h1>Why it works</h1>
-    <p class="sub">Kkuk is designed from research in social psychology, human-computer interaction and data science. Here is the finding behind each choice.</p></header>
-  ${item(
-    'AI Hi: your AIs say hi first',
-    '<p>The hard part of meeting someone is the moment before. People expect a conversation with a stranger to go worse than it does, and afterwards they underestimate how much the other person liked them. The shyer the person, the wider that gap.</p><p>So Kkuk helps <b>before</b> the conversation: it lowers the uncertainty of a first meeting by showing what you share and where to find each other. Then it gets out of the way.</p>',
-    'Epley &amp; Schroeder (2014), <i>J. Exp. Psychol. General</i>. Boothby, Cooney, Sandstrom &amp; Clark (2018), <i>Psychological Science</i>. Berger &amp; Calabrese (1975), <i>Human Communication Research</i>.',
-  )}
-  ${item(
-    'Hi check: guess first, then see',
-    '<p>Telling someone “it will go better than you think” rarely helps. Seeing your own numbers does. Before you say hi you guess how it will go; afterwards you say how it went. Over a few conversations you see your own gap.</p>',
-    'Boothby et al. (2018). Epley &amp; Schroeder (2014).',
-  )}
-  ${item(
-    'Every card is written by an AI, and says so',
-    '<p>In a study of host profiles, people trusted AI-written profiles less only when they believed some profiles were AI-written and others were not. When all of them were, the distrust disappeared. In Kkuk every card is written by its owner’s AI and labelled that way, so nobody is the odd one out.</p>',
-    'Jakesch, French, Ma, Hancock &amp; Naaman (2019), <i>CHI ’19</i>: the “replicant effect”.',
-  )}
-  ${item(
-    'Openers are things to say, not a script',
-    '<p>AI-suggested replies make conversations warmer and partners feel closer. But people who are suspected of letting AI talk for them are judged more harshly. So your AI prepares you, and you do the talking, in your own voice, face to face.</p>',
-    'Hohenstein et al. (2023), <i>Scientific Reports</i>. Hancock, Naaman &amp; Levy (2020), <i>J. Computer-Mediated Communication</i>.',
-  )}
-  ${item(
-    '“What you share” and “Ask me about”',
-    '<p>People are drawn to those they see as similar, and people who ask questions are liked more. Kkuk shows shared interests, sessions and languages first, and every card carries a question to ask.</p>',
-    'Montoya, Horton &amp; Kirchner (2008), <i>J. Social and Personal Relationships</i>. Huang, Yeomans, Brooks, Minson &amp; Gino (2017), <i>J. Personality and Social Psychology</i>.',
-  )}
-  ${item(
-    'One session per slot, and the regret question',
-    '<p>More options can make choosing harder and less satisfying. Kkuk’s ranking, done on your phone, cuts about 450 sessions to a shortlist, and your AI picks one per slot with a reason. When two picks clash, Kkuk asks which you would regret missing: anticipated regret is something people really do weigh when they decide, so Kkuk asks about it directly.</p>',
-    'Iyengar &amp; Lepper (2000), <i>J. Personality and Social Psychology</i>. Zeelenberg (1999), <i>J. Behavioral Decision Making</i>.',
-  )}
-  ${item(
-    'The wildcard and the bubble meter',
-    '<p>Recommendations that only match what you already like narrow what you see. New information tends to reach us through weak ties and unfamiliar circles. So your AI adds one wildcard, and the bubble meter shows how much of your plan is close to your interests, a stretch, or outside your bubble.</p>',
-    'Granovetter (1973), <i>American Journal of Sociology</i>. Kotkov, Wang &amp; Veijalainen (2016), <i>Knowledge-Based Systems</i>, on serendipity in recommender systems.',
-  )}
-  ${item(
-    'The badge test and receipts',
-    '<p>Privacy is not “public or secret”. It is whether information flows in a way that fits the context it came from. Your AI knows things you told it in private; a conference badge is a different context. The badge test checks that step, and receipts show every flow.</p>',
-    'Nissenbaum (2004), <i>Washington Law Review</i>: contextual integrity.',
-  )}
-  <section class="card prose"><h2>What is not tested yet</h2>
-    <p>These studies shaped the design. Kkuk itself has not been evaluated in a study, and a phone app is not a lab. The open question is the one Kkuk was built to ask: <b>when two people’s own AIs introduce them, does the first conversation get easier, and for whom?</b> The Hi check is a first, private step toward an answer. Your guesses never leave your phone.</p>
-  </section>
-  ${footer()}`;
-}
-
 // ---------- router ----------
 function parseHash() {
   const h = location.hash.replace(/^#\/?/, '');
@@ -1016,20 +911,19 @@ async function render() {
   } else if (tab === 'me') html = viewMe();
   else if (tab === 'people') html = viewPeople();
   else if (tab === 'about' || tab === 'privacy') html = viewAbout();
-  else if (tab === 'why') html = viewWhy();
   else html = viewHome();
   if (app.state.demo)
     html = `<div class="demo-bar" role="note"><span>You’re looking at an example attendee.</span><button type="button" class="btn" data-act="demo-off">Leave example</button></div>` + html;
   main.innerHTML = html;
   if (tab === 'privacy') requestAnimationFrame(() => $('#left')?.scrollIntoView());
   for (const a of document.querySelectorAll('.tabbar a')) {
-    const map = { s: '', p: 'people', c: 'people', me: 'people', about: 'home', privacy: 'home', why: 'home' };
+    const map = { s: '', p: 'people', c: 'people', me: 'people', about: 'home', privacy: 'home' };
     const on = a.dataset.tab === (tab in map ? map[tab] : tab);
     a.classList.toggle('on', on);
     if (on) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
-  const titles = { browse: 'Browse', ai: 'Your AI', plan: 'My plan', about: 'About', s: 'Session', p: 'Shared plan', c: 'Card', me: 'My card', people: 'People', why: 'Why it works' };
+  const titles = { browse: 'Browse', ai: 'Your AI', plan: 'My plan', about: 'About', s: 'Session', p: 'Shared plan', c: 'Card', me: 'My card', people: 'People' };
   document.title = `${titles[tab] ? titles[tab] + ' · ' : ''}Kkuk for ${app.programme.conf.short}`;
   if (!render.keepScroll) window.scrollTo(0, 0);
   render.keepScroll = false;
@@ -1115,17 +1009,6 @@ document.addEventListener('click', async (e) => {
     app.state.ledger = [];
     persist();
     render.keepScroll = true;
-    return render();
-  }
-  if (act === 'hi' || act === 'hi-reset') {
-    const x = app.state.people[el.dataset.key];
-    if (!x) return;
-    if (act === 'hi-reset') delete x.hi;
-    else x.hi = { ...(x.hi || {}), [el.dataset.stage]: Number(el.dataset.v) };
-    persist();
-    if (act === 'hi') toast(el.dataset.stage === 'before' ? 'Guess saved. Now go say hi.' : `You guessed ${x.hi.before}. It went ${x.hi.after}.`);
-    render.keepScroll = true;
-    render.focus = false;
     return render();
   }
   if (act === 'kkuk') {
@@ -1231,8 +1114,7 @@ document.addEventListener('click', async (e) => {
   } else if (act === 'keep-card') {
     const card = app.pendingCard;
     if (!card) return;
-    const hi = app.state.people[cardKey(card.profile)]?.hi;
-    app.state.people[cardKey(card.profile)] = { profile: card.profile, ids: card.ids, allowAi: card.allowAi, expires: card.expires, at: Date.now(), ...(hi ? { hi } : {}) };
+    app.state.people[cardKey(card.profile)] = { profile: card.profile, ids: card.ids, allowAi: card.allowAi, expires: card.expires, at: Date.now() };
     persist();
     toast(`Kkuk! ${card.profile.name || 'Their card'} is in your people.`);
     render.keepScroll = true;

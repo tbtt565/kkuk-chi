@@ -17,35 +17,12 @@ So Kkuk never calls an AI. It writes prompts you paste into yours, and turns the
 3. **AI Hi! Your AIs say hi first.** Swap cards by QR or link. Kkuk builds a prompt from their card (written by their AI) and yours; your AI tells you where you genuinely connect, three openers in your voice, and where to catch them.
 4. **Kkuk what you make it to.** Stamp the sessions you actually attend. Afterwards, your AI turns your stamps into a recap and next steps.
 
-Two small instruments, both computed on your phone, make the psychology visible:
-
-- **Hi check.** Before you say hi you guess how it will go (1 to 5); afterwards you say how it went. People usually guess too low. Seeing your own numbers is gentler proof than being told.
-- **Bubble meter.** Shows how much of your plan is close to your interests, a stretch, or outside your bubble, so the wildcard is a choice you can see.
-
-## Designed from research
-
-Each choice follows a finding from social psychology, HCI or data science. The app has a **Why it works** page (`#/why`) with the same content; the full rationale, hypotheses and an evaluation plan are in [`docs/design-rationale.md`](docs/design-rationale.md).
-
-| Design choice | Finding | Source |
-| --- | --- | --- |
-| AI Hi helps *before* the conversation, then gets out of the way | People expect talking to strangers to go worse than it does, and underestimate how much they were liked (more so if shy) | Epley & Schroeder 2014; Boothby et al. 2018 |
-| Hi check: guess, then see | Your own numbers correct the misprediction better than reassurance | Boothby et al. 2018 |
-| Every card is AI-written and labelled so | AI-written profiles are trusted less only when mixed with human-written ones (the replicant effect) | Jakesch et al., CHI 2019 |
-| Openers are things to say, not a script | AI-suggested replies warm a conversation, but suspected AI use is judged harshly | Hohenstein et al. 2023 |
-| "What you share" first; every card has "Ask me about" | Perceived similarity attracts; asking questions increases liking | Montoya et al. 2008; Huang et al. 2017 |
-| One per slot, 5 shown first, the regret question | Many options can make choosing harder; anticipated regret drives decisions | Iyengar & Lepper 2000; Zeelenberg 1999 |
-| Wildcard and bubble meter | New information arrives through weak ties; matching-only recommenders narrow what you see | Granovetter 1973; Kotkov et al. 2016 |
-| Badge test and receipts | Privacy is appropriate flow for a context, not secrecy | Nissenbaum 2004 |
-
-Kkuk itself has not been evaluated in a study yet. The open question it was built to ask: *when two people's own AIs introduce them, does the first conversation get easier, and for whom?*
-
 ## Features
 
 - Browse by day and time slot, with search across the whole week (titles, authors, affiliations, rooms) and type filter.
 - Choice-overload aware: each slot shows 5 sessions first (your matches on top), the rest one tap away; clashes in your plan are shown as one decision ("which would you regret missing more?").
 - Session pages with talks, authors, abstracts, award badges, ACM DL links, "from your people" (who you know plans to be there).
-- Attendee card with QR code; People: cards you collected, shared interests, sessions in common, and a private Hi check for each person.
-- Bubble meter on your plan: close to your interests, a stretch, outside your bubble.
+- Attendee card with QR code; People: cards you collected, shared interests, sessions in common.
 - Share your plan + card as a link; copy someone else's sessions into your plan.
 - **What left this phone:** every prompt copied and link shared is listed on the About page, on this device only.
 - **Example attendee mode** for a 10-second tour, with your own data set aside and restored.
@@ -101,15 +78,9 @@ npm run data                      # re-download and slim the CHI 2026 programme
 | `js/data.js` | Loading, offline cache, live `version.json` polling, "your session moved" diff. |
 | `js/search.js` | On-device TF-IDF ranking over sessions, talks, keywords and abstracts. |
 | `js/ai.js` | Shortlist + schedule prompt; forgiving parser for the AI's reply (JSON, smart quotes, plain lists). |
-| `js/card.js` | Attendee card: intro prompt, parser, link encoding, "in common", the AI Hi and recap prompts. |
-| `js/guard.js`, `js/comfort.js` | Badge test, consent and expiry, privacy rules for prompts; "Make it work for me" and language rules. |
-| `js/insight.js` | Bubble meter and Hi check summaries. |
+| `js/card.js` | Attendee card: intro prompt, parser, link encoding, "in common", the AI handshake and recap prompts. |
 | `js/main.js` | The app: hash routes, views, actions. Plain ES modules, no framework. |
 | `js/share.js`, `js/ics.js`, `js/store.js` | Share links, calendar files, local storage. |
-
-## Who made this
-
-Designed and built by [@tbtt565](https://github.com/tbtt565), who works where psychology meets data science: how people decide, and how to design persuasion that respects them.
 
 ## Licences
 

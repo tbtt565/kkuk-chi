@@ -146,15 +146,3 @@ test('your AI speaks your language; cards stay readable and show shared language
   assert.deepEqual(back.profile.langs, ['English', '한국어']);
   assert.deepEqual(parseProfile('{"tagline":"x","languages":["English","日本語"]}').langs, ['English', '日本語']);
 });
-
-test('bubble meter: close, stretch and outside, and nothing without interests', async () => {
-  const { bubble, hiSummary } = await import('../js/insight.js');
-  const scores = new Map([[1, 9], [2, 3], [3, 8]]);
-  const picks = [{ id: 1 }, { id: 2 }, { id: 3, wildcard: true }, { id: 4 }];
-  assert.deepEqual(bubble(picks, scores, 5), { close: 1, stretch: 1, outside: 2, total: 4 });
-  assert.equal(bubble(picks, new Map(), 5), null);
-  assert.equal(bubble([], scores, 5), null);
-
-  assert.equal(hiSummary({ a: { hi: { before: 2 } }, b: {} }), null); // a guess alone is not a result
-  assert.deepEqual(hiSummary({ a: { hi: { before: 2, after: 4 } }, b: { hi: { before: 3, after: 3 } }, c: { hi: { before: 4, after: 3 } } }), { n: 3, better: 1, worse: 1, same: 1, guess: 3, went: 3.3 });
-});

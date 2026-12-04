@@ -1,10 +1,10 @@
 // Offline: conference Wi-Fi is famously bad. App files and programme data are served from cache
 // first and refreshed in the background. Nothing personal is ever stored here (that is localStorage).
-const CACHE = 'kkuk-chi-v2';
+const CACHE = 'kkuk-chi-v1';
 const SHELL = [
   './', './index.html', './app.css', './manifest.webmanifest',
   './js/main.js', './js/util.js', './js/search.js', './js/ai.js', './js/share.js', './js/ics.js',
-  './js/store.js', './js/data.js', './js/slim.js', './js/kkuki.js', './js/card.js', './js/guard.js', './js/comfort.js', './js/insight.js', './vendor/qrcode.js',
+  './js/store.js', './js/data.js', './js/slim.js', './js/kkuki.js', './js/card.js', './vendor/qrcode.js',
   './fonts/space-grotesk-latin-500-normal.woff2', './fonts/space-grotesk-latin-700-normal.woff2',
   './icons/icon-192.png', './data/chi2026.json',
 ];
