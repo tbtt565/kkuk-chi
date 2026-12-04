@@ -26,11 +26,15 @@ export function cleanProfile(p = {}) {
     tags,
     ask: s(p.ask ?? p.askMeAbout, LIMITS.ask),
     seek: s(p.seek ?? p.lookingFor, LIMITS.seek),
+    langs: (Array.isArray(p.langs ?? p.languages) ? p.langs ?? p.languages : String(p.langs ?? p.languages ?? '').split(','))
+      .map((t) => s(t, 20))
+      .filter(Boolean)
+      .slice(0, 4),
     interests: s(p.interests, LIMITS.interests),
   };
 }
 
-export function profilePrompt(conf) {
+export function profilePrompt(conf, comfort = []) {
   return [
     `I'm going to ${conf.name} (${conf.short}) in ${conf.location}.`,
     '',
@@ -39,6 +43,7 @@ export function profilePrompt(conf) {
     'Write it in my voice, in English, warm and specific rather than generic.',
     '',
     ...CARD_RULES,
+    ...(comfort.length ? ['', ...comfort] : []),
     '',
     'REPLY WITH ONLY THIS JSON, in one code block:',
     '{',
@@ -47,6 +52,7 @@ export function profilePrompt(conf) {
     '  "tags": ["3 to 5 short interest tags"],',
     '  "askMeAbout": "a conversation starter, max 80 characters",',
     '  "lookingFor": "who I would love to meet at CHI, max 80 characters",',
+    '  "languages": ["languages I can chat in, each written in that language, e.g. English, 한국어"],',
     '  "interests": "3 to 5 sentences on my research interests and what I want from this conference, for finding sessions"',
     '}',
   ].join('\n');
@@ -88,7 +94,7 @@ function unb64url(text) {
  */
 export function encodeCard(edition, profile, ids = [], { allowAi = true, expires = 0 } = {}) {
   const p = cleanProfile(profile);
-  const o = { v: 1, e: edition, n: p.name, l: p.tagline, g: p.tags, a: p.ask, k: p.seek, i: encodeIds(ids), q: allowAi ? '' : 0, x: expires || '' };
+  const o = { v: 1, e: edition, n: p.name, l: p.tagline, g: p.tags, a: p.ask, k: p.seek, z: p.langs, i: encodeIds(ids), q: allowAi ? '' : 0, x: expires || '' };
   for (const k of Object.keys(o)) if (o[k] === '' || (Array.isArray(o[k]) && !o[k].length)) delete o[k];
   return b64url(JSON.stringify(o));
 }
@@ -99,7 +105,7 @@ export function decodeCard(text) {
     if (!o || o.v !== 1) return null;
     return {
       edition: String(o.e || ''),
-      profile: cleanProfile({ name: o.n, tagline: o.l, tags: o.g, ask: o.a, seek: o.k }),
+      profile: cleanProfile({ name: o.n, tagline: o.l, tags: o.g, ask: o.a, seek: o.k, langs: o.z }),
       ids: decodeIds(o.i || ''),
       allowAi: o.q !== 0,
       expires: Number.isInteger(o.x) && o.x > 0 ? o.x : 0, // day number; 0 = no expiry
@@ -128,7 +134,11 @@ export function inCommon(mine, theirs, myIds, theirIds) {
   }
   const mySet = new Set(myIds.map(Number));
   const sessions = theirIds.map(Number).filter((id) => mySet.has(id));
-  return { tags, sessions };
+  // Shared languages beyond English: a quiet way to find people who speak yours.
+  const low = (l) => l.toLowerCase().trim();
+  const myL = new Set((mine.langs || []).map(low));
+  const langs = (theirs.langs || []).filter((l) => myL.has(low(l)) && !/^english$/i.test(l.trim()));
+  return { tags, sessions, langs };
 }
 
 // --- The kick: your AIs meet before you do. ---
@@ -136,7 +146,7 @@ export function inCommon(mine, theirs, myIds, theirIds) {
 // and tells you why you two should talk and how to open. No server ever matches anyone.
 export function meetPrompt(conf, mine, theirs, { together = [], theirsOnly = [], comfort = [] } = {}) {
   const card = (p) =>
-    [p.name && `Name: ${p.name}`, p.tagline && `Tagline: ${p.tagline}`, p.tags?.length && `Interests: ${p.tags.join(', ')}`, p.ask && `Ask me about: ${p.ask}`, p.seek && `Wants to meet: ${p.seek}`]
+    [p.name && `Name: ${p.name}`, p.tagline && `Tagline: ${p.tagline}`, p.tags?.length && `Interests: ${p.tags.join(', ')}`, p.ask && `Ask me about: ${p.ask}`, p.seek && `Wants to meet: ${p.seek}`, p.langs?.length && `Happy to chat in: ${p.langs.join(', ')}`]
       .filter(Boolean)
       .join('\n');
   return [

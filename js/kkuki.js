@@ -45,7 +45,7 @@ ${mouth}${HAT[outfit] ?? ''}</svg>`;
 let ringSeq = 0;
 
 /** 히어로 뒤에 깔리는 큰 도장 테두리 (글자가 원을 따라 도는 장식) */
-export function ringSvg(text = 'MY CHI PLAN · KKUK · SEE YOU THERE · ', className = 'ring') {
+export function ringSvg(text = 'KKUK · YOUR AI · YOUR CHI · ', className = 'ring') {
   const id = `ring${++ringSeq}`;
   return `<svg class="${className}" viewBox="0 0 300 300" aria-hidden="true"><defs><path id="${id}" d="M150,150 m-120,0 a120,120 0 1,1 240,0 a120,120 0 1,1 -240,0"/></defs><circle cx="150" cy="150" r="146" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="150" cy="150" r="100" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 7"/><text font-size="17" font-weight="700" fill="currentColor" letter-spacing="3" font-family="Space Grotesk, sans-serif"><textPath href="#${id}">${text}${text}</textPath></text></svg>`;
 }

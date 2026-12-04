@@ -312,3 +312,35 @@ textarea { resize: vertical; line-height: 1.45; margin-top: 10px; }
 .toggle small { color: var(--muted); font-size: 13.5px; }
 .share-opts .sel { display: flex; gap: 10px; align-items: center; font-weight: 600; }
 .share-opts .sel select { max-width: none; width: auto; }
+
+/* first screen: the kicks */
+.hero h1 { font-size: 31px; }
+.demo-cta { margin-top: 14px; }
+.demo-cta .btn { background: var(--lime); color: var(--on-lime); border-color: var(--lime); min-height: 54px; font-size: 16px; }
+.demo-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--lime); color: var(--on-lime); border-radius: 16px; padding: 8px 8px 8px 14px; margin-bottom: 12px; font-weight: 650; font-size: 14px; }
+.demo-bar .btn { min-height: 38px; padding: 6px 12px; font-size: 14px; background: #fff; color: #0e1a5c; border-color: #fff; }
+.comfort-card h2 { font-size: 19px; }
+.chips.comfort { margin-top: 10px; }
+.opt { font-size: 12px; font-weight: 600; color: var(--muted); }
+.kicks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.kick { display: grid; align-content: start; gap: 6px; padding: 16px; border-radius: 22px; background: var(--surface); border: 1.5px solid var(--line); color: var(--ink); text-decoration: none; box-shadow: var(--shadow); }
+.kick h2 { font-size: 17px; line-height: 1.2; }
+.kick p { font-size: 13.5px; color: var(--muted); }
+.kick-n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--cobalt); color: #fff; font-weight: 700; }
+.kick-go { font-size: 13.5px; font-weight: 700; color: var(--cobalt-text); margin-top: 2px; }
+.kick.hot { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
+.kick.hot p { color: #d6deff; }
+.kick.hot .kick-n { background: var(--lime); color: var(--on-lime); }
+.kick.hot .kick-go { color: var(--lime); }
+.kick.shield .kick-n { background: var(--ok-soft); }
+.stamp-note { margin: 18px 6px 0; }
+.ledger { list-style: none; display: grid; gap: 6px; margin: 8px 0; font-size: 14px; }
+.ledger li { background: var(--surface-2); border-radius: 10px; padding: 6px 10px; }
+.ledger .num { color: var(--muted); margin-right: 6px; }
+.steps.left { text-align: left; margin: 6px 0 10px; font-size: 14.5px; }
+@media (max-width: 360px) { .kicks { grid-template-columns: 1fr; } }
+.meet-d { margin: 8px 6px 0; }
+.meet-d > summary { cursor: pointer; font-weight: 700; color: var(--cobalt-text); min-height: 44px; display: flex; align-items: center; }
+.meet-d .meet { margin-top: 6px; }
+.lang-sel { display: flex; gap: 10px; align-items: center; font-weight: 650; margin-top: 14px; }
+.lang-sel select { max-width: 60vw; width: auto; }

@@ -4,6 +4,8 @@
 
 Kkuk (꾹, the sound of pressing a stamp firmly) started as a Korean web service that turns a trip plan made with *your own* AI into a phone-friendly page. This is its conference edition, built for the CHI 2027 Digital Experience Competition.
 
+> **Judges and curious people:** tap **“See it in 10 seconds: try an example attendee”** on the first screen. It fills in a clearly labelled example (card, plan, stamp, two received cards) so you can see every feature without pasting into an AI. “Leave example” restores your own data.
+
 ## The idea: bring your own AI
 
 A conference app can't run a personal AI for every attendee, and it shouldn't hold what that AI would need to know about you. But most attendees already talk to an AI every day that *does* know them: ChatGPT, Claude, Gemini, with memory and months of conversations.
@@ -22,6 +24,8 @@ So Kkuk never calls an AI. It writes prompts you paste into yours, and turns the
 - Session pages with talks, authors, abstracts, award badges, ACM DL links, "from your people" (who you know plans to be there).
 - Attendee card with QR code; People: cards you collected, shared interests, sessions in common.
 - Share your plan + card as a link; copy someone else's sessions into your plan.
+- **What left this phone:** every prompt copied and link shared is listed on the About page, on this device only.
+- **Example attendee mode** for a 10-second tour, with your own data set aside and restored.
 - One tap opens ChatGPT or Claude with the prompt already typed in (and copies it too); long prompts are copied for pasting.
 - Calendar export (.ics, one session or the whole plan, UTC times).
 - Works offline once opened (service worker), installable (PWA), light and dark mode.
@@ -46,7 +50,9 @@ Your AI knows more about you than belongs on a conference badge. Kkuk adds guard
 
 ## Inclusion and accessibility
 
-Conferences are hardest for the people who find small talk hard, are new, speak English as a second language, or need quiet. Kkuk's **"Make it work for me"** options (small talk is hard for me · English isn't my first language · I need regular breaks · it's my first CHI) flow into every prompt, so your AI plans gentler days, writes low-pressure openers in simple English, and explains jargon. They stay on your phone and only travel inside prompts you copy. The badge test protects people from exposing sensitive identity details, Kkuk is free (works with any AI's free tier), needs no account, works offline, and links the venue's accessibility information.
+Conferences are hardest for the people who find small talk hard, are new, speak English as a second language, or need quiet. Kkuk's **"Make it work for me"** options (small talk is hard for me · English isn't my first language · I need regular breaks · it's my first CHI) flow into every prompt, so your AI plans gentler days, writes low-pressure openers in simple English, and explains jargon. They stay on your phone and only travel inside prompts you copy.
+
+**Language barriers come down too.** Kkuk's screens are in English, but your AI speaks your language: pick *My language* and it writes plans, reasons and recaps in it, and gives each opener in English (to say out loud) with a translation and a tip. Your card stays in English so everyone can read it, with a *Happy to chat in* line; when two cards share a language beyond English, Kkuk says “you both speak 한국어”. The badge test protects people from exposing sensitive identity details, Kkuk is free (works with any AI's free tier), needs no account, works offline, and links the venue's accessibility information.
 
 Automated audit (axe-core 4, WCAG 2.1 AA + best practices): 0 violations on all screens in light and dark mode. Semantic landmarks and headings, skip link, focus management on navigation, visible focus rings, `aria-pressed` toggles, live-region toasts, 44px+ tap targets, respects `prefers-reduced-motion` and `prefers-color-scheme`. Every AI step can be done by typing instead (the "write it yourself" path).
 

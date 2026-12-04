@@ -3,11 +3,12 @@
 //   stamps: { [sessionId]: at }                        sessions you were actually at
 //   prefs:  { interests, pace, days, name, profile }   profile = the card your AI wrote
 //   people: { [cardKey]: { profile, ids, at } }        cards you collected from others
+//   ledger: [{ at, what, to }]                         what left this phone (kept only here)
 
 const KEY = (edition) => `kkuk-chi:v1:${edition}`;
 
 function blank() {
-  return { picks: {}, stamps: {}, people: {}, prefs: { interests: '', pace: 'balanced', days: [], name: '', profile: null }, aiNote: '' };
+  return { picks: {}, stamps: {}, people: {}, ledger: [], prefs: { interests: '', pace: 'balanced', days: [], name: '', profile: null }, aiNote: '' };
 }
 
 export function load(edition) {

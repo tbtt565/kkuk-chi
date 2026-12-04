@@ -10,7 +10,8 @@ import { kkukiSvg, ringSvg, stampSvg } from './kkuki.js';
 import { profilePrompt, parseProfile, cleanProfile, encodeCard, decodeCard, cardKey, inCommon, meetPrompt, recapPrompt } from './card.js';
 import qrcode from '../vendor/qrcode.js';
 import { badgeTest, adviceFor, EXPIRY, expiryDay } from './guard.js';
-import { COMFORT, comfortRules } from './comfort.js';
+import { COMFORT, LANGUAGES, comfortRules as baseRules } from './comfort.js';
+const comfortRules = (keys, kind) => baseRules(keys, kind, app.state.prefs.lang);
 
 const $ = (sel, el = document) => el.querySelector(sel);
 const main = $('#main');
@@ -161,6 +162,22 @@ function editionNote() {
 }
 
 // ---------- views ----------
+function comfortChips(compact = false) {
+  const on = app.state.prefs.comfort || [];
+  return `<fieldset class="chips comfort ${compact ? 'compact' : ''}"><legend class="sr">Make it work for me</legend>
+    ${Object.entries(COMFORT)
+      .map(([k, v]) => `<label class="chip"><input type="checkbox" name="comfort" value="${k}" ${on.includes(k) ? 'checked' : ''}><span>${esc(v.label)}</span></label>`)
+      .join('')}
+  </fieldset>
+  <label class="sel lang-sel">My language <select name="lang">${LANGUAGES.map((l) => `<option value="${esc(l)}" ${(app.state.prefs.lang || 'English') === l ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+  <p class="fine">${app.state.prefs.lang && app.state.prefs.lang !== 'English' ? `Your AI will answer in ${esc(app.state.prefs.lang)}, and write openers in English with a ${esc(app.state.prefs.lang)} translation. Your card stays in English, with “Happy to chat in”.` : 'Kkuk’s screens are in English, but your AI can answer in your language.'}</p>`;
+}
+
+function ledgerSummary() {
+  const n = (app.state.ledger || []).length;
+  return n ? `<b class="num">${n}</b> ${n === 1 ? 'thing' : 'things'} left this phone, all by your choice.` : 'Nothing has left this phone yet.';
+}
+
 function viewHome() {
   const c = app.programme.conf;
   const ids = pickedIds();
@@ -170,43 +187,147 @@ function viewHome() {
   const mine = ids.map((id) => app.byId.get(id)).sort((a, b) => a.s - b.s);
   const next = mine.find((s) => s.e > now) || mine[0];
   const stamped = ids.filter((id) => app.state.stamps[id]).length;
+  const prof = app.state.prefs.profile;
+  const nPeople = Object.keys(app.state.people || {}).length;
   return `
   <header class="hero">
     <div class="hero-ring" aria-hidden="true">${ringSvg()}</div>
     <div class="hero-text">
       <p class="eyebrow">Kkuk for ${esc(c.short)}</p>
-      <h1>Your CHI,<br>one press at a time.</h1>
-      <p class="hero-sub">${esc(c.location)} · ${dayLabel(d[0])} – ${dayLabel(d[d.length - 1])}</p>
+      <h1>Your AI already knows you.</h1>
+      <p class="hero-sub">Let it introduce you, plan your week, and meet other people’s AIs before you do.</p>
     </div>
-    <div class="hero-kkuki">${kkukiSvg(ids.length ? 'happy' : 'basic', 'tie', 92)}</div>
+    <div class="hero-kkuki">${kkukiSvg(ids.length ? 'happy' : 'basic', 'tie', 86)}</div>
   </header>
   ${editionNote()}
-  ${app.state.prefs.profile ? `<a class="card-link" href="#/me" aria-label="Open my card">${cardHtml(app.state.prefs.profile, { mine: true, compact: true })}</a>` : ''}
+  ${!prof && !app.state.demo ? `<div class="demo-cta"><button type="button" class="btn primary wide" data-act="demo-on">See it in 10 seconds: try an example attendee</button><p class="fine center">No AI needed. Your own data is set aside and comes back when you leave the example.</p></div>` : ''}
+  ${prof ? `<a class="card-link" href="#/me" aria-label="Open my card">${cardHtml(prof, { mine: true, compact: true })}</a>` : ''}
+
+  <section class="card comfort-card">
+    <h2>Make it work for me</h2>
+    <p class="fine">Tell Kkuk what you need. Every prompt your AI gets adapts: gentler days, low-pressure openers, simple English. Stays on this phone.</p>
+    ${comfortChips()}
+  </section>
+
+  <section class="kicks" aria-label="What Kkuk does">
+    <a class="kick" href="${prof ? '#/me' : '#/ai'}">
+      <span class="kick-n num">1</span>
+      <h2>Your AI introduces you</h2>
+      <p>The AI that knows you writes your attendee card, in your voice. A badge test checks it before anyone sees it.</p>
+      <span class="kick-go">${prof ? 'Open my card' : 'Let my AI introduce me'} →</span>
+    </a>
+    <a class="kick" href="${ids.length ? '#/plan' : '#/ai'}">
+      <span class="kick-n num">2</span>
+      <h2>Your AI plans your week</h2>
+      <p>Up to <b class="num">${maxParallel}</b> sessions run at once. Your AI picks one per slot, with a reason, and one wildcard outside your bubble.</p>
+      <span class="kick-go">${ids.length ? `My plan (${ids.length})` : 'Plan my week'} →</span>
+    </a>
+    <a class="kick hot" href="#/people">
+      <span class="kick-n num">3</span>
+      <h2>Your AIs meet first</h2>
+      <p>Swap cards by QR. Your AI reads theirs, written by their AI, and tells you where you connect and how to say hi.</p>
+      <span class="kick-go">${nPeople ? `My people (${nPeople})` : 'How it works'} →</span>
+    </a>
+    <a class="kick shield" href="#/privacy">
+      <span class="kick-n" aria-hidden="true">🔒</span>
+      <h2>Keep your own data</h2>
+      <p>No account, no server. Every prompt shows a receipt. ${ledgerSummary()}</p>
+      <span class="kick-go">What left this phone →</span>
+    </a>
+  </section>
+
   ${
     ids.length
       ? `<section class="card">
       <h2 class="h-small">${now < next.s ? 'Your first session' : 'Next up'}</h2>
       <ul class="slist">${sessionRow(next, { why: app.state.picks[next.id]?.why, showTime: true })}</ul>
-      <p class="stats num"><b>${ids.length}</b> planned · <b>${stamped}</b> stamped</p>
-      <div class="row"><a class="btn primary" href="#/plan">Open my plan</a><a class="btn" href="#/ai">Ask my AI again</a></div>
+      <p class="stats num"><b>${ids.length}</b> planned · <b>${stamped}</b> stamped with 꾹</p>
     </section>`
-      : `<section class="card intro">
-      <p class="big">Up to <b class="num">${maxParallel}</b> sessions run at the same time. ${plural(app.programme.sessions.length, 'session')} in ${d.length} days.</p>
-      <p>Tell the AI you already use what you care about. Get back a plan you can actually follow: one session per slot, with a reason for each, and time left for the hallway.</p>
-      <div class="row"><a class="btn primary" href="#/ai">Let my AI introduce me</a><a class="btn" href="#/browse">Browse sessions</a></div>
-    </section>`
+      : ''
   }
-  <section class="card how">
-    <h2 class="h-small">How Kkuk works</h2>
-    <ol class="steps">
-      <li><b>Your AI introduces you.</b> The AI that already knows you writes your attendee card: who you are, what to ask you, who you want to meet.</li>
-      <li><b>Your AI plans your week.</b> Kkuk shortlists sessions on your phone; your AI picks one per slot, with a reason for each.</li>
-      <li><b>Swap cards.</b> Share your card by QR or link. Kkuk shows what you have in common and where you will both be.</li>
-      <li><b>Kkuk</b> (꾹) each session you actually make it to, like a stamp in a passport.</li>
-    </ol>
-    <p class="fine">We can’t run a personal AI for you on our server, and we don’t want to. Your own AI already knows you. Kkuk never calls an AI and keeps nothing on a server: what you write stays on this phone unless you paste it into your own AI.</p>
-  </section>
+  <p class="fine center stamp-note">And when you make it to a session, press <b>꾹</b> (kkuk): a stamp, like in a passport. ${plural(app.programme.sessions.length, 'session')} · ${d.length} days · ${esc(c.location)}</p>
   ${footer()}`;
+}
+
+// ---------- the 10-second example (for curious people and busy judges) ----------
+const BACKUP = (ed) => `kkuk-chi:v1:${ed}:before-example`;
+function startDemo() {
+  try {
+    localStorage.setItem(BACKUP(app.edition), JSON.stringify(app.state));
+  } catch {
+    /* no storage: the example just lives in memory */
+  }
+  const profile = {
+    name: 'Mina (example)',
+    tagline: 'First CHI. Psychology meets data: how people decide what to buy',
+    tags: ['consumer psychology', 'dark patterns', 'LLM agents', 'persuasion'],
+    ask: 'Can LLM agents stand in for real shoppers?',
+    seek: 'people designing persuasion that respects users',
+    langs: ['English', '한국어'],
+    interests: 'Consumer decision making, persuasive technology, dark patterns and deceptive design in shopping, trust, LLM agents that simulate users, behavioural economics.',
+  };
+  const idx = ensureIndex();
+  const overall = score(idx, profile.interests + ' ' + profile.tags.join(' '));
+  const byDay = new Map();
+  for (const s of app.programme.sessions) {
+    const sc = overall.get(s.id) || 0;
+    if (!s.c.length || !sc) continue;
+    const k = dayKey(s.s, tz());
+    if (!byDay.has(k)) byDay.set(k, new Map());
+    const slots = byDay.get(k);
+    if (!slots.has(s.s) || slots.get(s.s).sc < sc) slots.set(s.s, { s, sc });
+  }
+  const picks = {};
+  let first = null;
+  for (const [, slots] of [...byDay].sort().slice(0, 3)) {
+    const best = [...slots.values()].sort((a, b) => b.sc - a.sc).slice(0, 3).sort((a, b) => a.s.s - b.s.s);
+    for (const { s } of best) {
+      const tag = profile.tags.map((t) => [t, score(idx, t).get(s.id) || 0]).sort((a, b) => b[1] - a[1])[0];
+      picks[s.id] = { at: Date.now(), why: `Example reason: one of the closest matches to #${tag[1] ? tag[0] : profile.tags[0]} that day.` };
+      first ??= s.id;
+    }
+  }
+  const pickIds = Object.keys(picks).map(Number);
+  const alex = { name: 'Alex (example)', tagline: 'I design checkout flows that don’t trick people', tags: ['dark patterns', 'e-commerce', 'design ethics'], ask: 'my audit of 200 shopping apps', seek: 'psychologists who model how people choose', langs: ['English', '한국어', 'Deutsch'] };
+  const sam = { name: 'Sam (example)', tagline: 'Accessible maps for blind travellers', tags: ['accessibility', 'navigation'], ask: 'audio wayfinding', seek: 'people testing with real users' };
+  app.state = {
+    demo: true,
+    picks,
+    stamps: first ? { [first]: Date.now() } : {},
+    people: {
+      [cardKey(alex)]: { profile: alex, ids: pickIds.slice(0, 2), allowAi: true, at: Date.now() },
+      [cardKey(sam)]: { profile: sam, ids: [], allowAi: false, at: Date.now() - 1 },
+    },
+    ledger: [],
+    prefs: { interests: '', pace: 'balanced', days: [], name: 'Mina', lang: '한국어', profile, comfort: ['smalltalk', 'english', 'first'], share: { plan: false, ai: true, exp: 'week' } },
+    aiNote: 'Example advice: the poster sessions are the easiest place to meet people one to one.',
+  };
+  persist();
+  refreshScores();
+  toast('This is Mina’s example. Look around: card, plan, people.');
+  render();
+}
+function endDemo() {
+  let back = null;
+  try {
+    back = JSON.parse(localStorage.getItem(BACKUP(app.edition)) || 'null');
+    localStorage.removeItem(BACKUP(app.edition));
+  } catch {
+    back = null;
+  }
+  store.forget(app.edition);
+  if (back && !back.demo) store.save(app.edition, back);
+  app.state = store.load(app.edition);
+  persist();
+  refreshScores();
+  toast('Example cleared. Your own data is back.');
+  location.hash = '#/';
+  render();
+}
+
+function logLeft(what, to) {
+  app.state.ledger = [{ at: Date.now(), what, to }, ...(app.state.ledger || [])].slice(0, 40);
+  persist();
 }
 
 function countBySlot() {
@@ -336,11 +457,17 @@ function viewAi() {
     <p class="sub">Kkuk doesn’t run an AI of its own, so it can’t pretend to know you. The AI you talk to every day can. Let it introduce you, then let it plan your CHI. Kkuk just turns its words into your card and your plan.</p>
   </header>
 
+  <section class="card step comfort-card">
+    <h2><span class="n num">1</span> Make it work for me <small class="opt">optional</small></h2>
+    <p class="fine">Every prompt below adapts to what you pick. Your AI does the adapting; this stays on your phone.</p>
+    ${comfortChips()}
+  </section>
+
   <section class="card step" id="step1">
-    <h2><span class="n num">1</span> Let your AI introduce you</h2>
+    <h2><span class="n num">2</span> Let your AI introduce you</h2>
     <p class="fine">Copy this prompt into the AI that knows you best (one with memory or your past chats works best). It writes your attendee card: a tagline, interest tags, a conversation starter.</p>
     <div class="row"><button type="button" class="btn primary" data-act="copy-intro">Copy intro prompt</button>${aiLinks('intro')}</div>
-    ${receipt(['The intro prompt: the conference, the card format, and privacy rules your AI must follow'], ['Nothing about you: your AI fills that in from what it already knows'])}
+    ${receipt(['The intro prompt: the conference, the card format, and privacy rules your AI must follow', p.comfort?.length ? 'Your “make it work for me” choices' : null].filter(Boolean), ['Nothing else about you: your AI fills that in from what it already knows'])}
     <details class="peek"><summary>See the intro prompt</summary><pre>${esc(profilePrompt(app.programme.conf))}</pre></details>
     <label for="intro-reply" class="lbl">Paste your AI’s answer</label>
     <textarea id="intro-reply" rows="4" placeholder="Paste the whole answer. Extra text around the JSON is fine."></textarea>
@@ -353,7 +480,7 @@ function viewAi() {
   </section>
 
   <form class="card step" id="ai-form">
-    <h2><span class="n num">2</span> Shape your week</h2>
+    <h2><span class="n num">3</span> Shape your week</h2>
     <fieldset class="chips"><legend>How full should your days be?</legend>
       ${Object.entries(PACES)
         .map(([k, v]) => `<label class="chip"><input type="radio" name="pace" value="${k}" ${p.pace === k ? 'checked' : ''}><span>${v.label} <small>${v.hint}</small></span></label>`)
@@ -362,19 +489,14 @@ function viewAi() {
     <fieldset class="chips"><legend>Days you are there</legend>
       ${ds.map((d) => `<label class="chip"><input type="checkbox" name="day" value="${d}" ${chosen.includes(d) ? 'checked' : ''}><span>${dayLabel(d)}</span></label>`).join('')}
     </fieldset>
-    <fieldset class="chips"><legend>Make it work for me <small class="fine">optional, only goes into your prompts</small></legend>
-      ${Object.entries(COMFORT)
-        .map(([k, v]) => `<label class="chip"><input type="checkbox" name="comfort" value="${k}" ${(p.comfort || []).includes(k) ? 'checked' : ''}><span>${esc(v.label)}</span></label>`)
-        .join('')}
-    </fieldset>
     <button class="btn primary wide" type="submit">Make my schedule prompt</button>
   </form>
 
   <section class="card step" id="step2" ${app.lastPrompt ? '' : 'hidden'}>
-    <h2><span class="n num">3</span> Ask your AI for a plan</h2>
+    <h2><span class="n num">4</span> Ask your AI for a plan</h2>
     <p id="shortlist-info" class="fine">${app.lastPromptInfo || ''}</p>
     ${receipt(
-      [prof ? 'Your card’s tagline, tags and “I’d love to meet”' : null, p.interests.trim() ? 'What you typed about your interests' : null, 'Your pace and days', p.comfort?.length ? 'Your “make it work for me” choices' : null, 'About 90 session titles from the public programme'].filter(Boolean),
+      [prof ? 'Your card’s tagline, tags and “I’d love to meet”' : null, p.interests.trim() ? 'What you typed about your interests' : null, 'Your pace and days', p.comfort?.length || (p.lang && p.lang !== 'English') ? 'Your “make it work for me” choices and language' : null, 'About 90 session titles from the public programme'].filter(Boolean),
       ['Not your name, your plan, your stamps or the people you met'],
     )}
     <div class="row"><button type="button" class="btn primary" data-act="copy-prompt">Copy schedule prompt</button>${aiLinks('schedule')}</div>
@@ -382,7 +504,7 @@ function viewAi() {
   </section>
 
   <section class="card step" id="step3" ${app.lastPrompt || r ? '' : 'hidden'}>
-    <h2><span class="n num">4</span> Paste the plan</h2>
+    <h2><span class="n num">5</span> Paste the plan</h2>
     <label for="reply" class="sr">Your AI's answer</label>
     <textarea id="reply" rows="4" placeholder="Paste your AI's whole answer here. Extra text around the JSON is fine.">${esc(app.lastReplyText || '')}</textarea>
     <button type="button" class="btn primary wide" data-act="read-reply">Read the plan</button>
@@ -407,6 +529,7 @@ function cardHtml(prof, { mine = false, compact = false, name = '' } = {}) {
     ${pr.tags.length ? `<ul class="pcard-tags">${pr.tags.map((t) => `<li>#${esc(t)}</li>`).join('')}</ul>` : ''}
     ${pr.ask ? `<p class="pcard-line"><b>Ask me about</b> ${esc(pr.ask)}</p>` : ''}
     ${pr.seek ? `<p class="pcard-line"><b>I’d love to meet</b> ${esc(pr.seek)}</p>` : ''}
+    ${pr.langs.length ? `<p class="pcard-line"><b>Happy to chat in</b> ${pr.langs.map(esc).join(' · ')}</p>` : ''}
   </figure>`;
 }
 
@@ -491,6 +614,7 @@ function viewMe() {
       <label>Tags (comma separated)<input name="tags" value="${esc(pr.tags.join(', '))}"></label>
       <label>Ask me about<input name="ask" maxlength="90" value="${esc(pr.ask)}"></label>
       <label>I’d love to meet<input name="seek" maxlength="90" value="${esc(pr.seek)}"></label>
+      <label>Happy to chat in (comma separated)<input name="langs" value="${esc(pr.langs.join(', '))}"></label>
       <button class="btn primary" type="submit">Save card</button>
     </form>
   </details>
@@ -516,10 +640,11 @@ function viewCard(payload) {
   <header class="page-head"><p class="eyebrow">Shared with Kkuk</p></header>
   ${cardHtml(card.profile)}
   ${
-    common.tags.length || common.sessions.length
+    common.tags.length || common.sessions.length || common.langs?.length
       ? `<p class="why-box"><b>You two:</b> ${[
           common.tags.length ? `both into ${common.tags.map((t) => '#' + esc(t)).join(' ')}` : '',
           common.sessions.length ? `both going to ${plural(common.sessions.length, 'session')}` : '',
+          common.langs?.length ? `you both speak ${common.langs.map(esc).join(', ')}` : '',
         ]
           .filter(Boolean)
           .join(' · ')}</p>`
@@ -551,11 +676,15 @@ function viewPeople() {
             const same = c.sessions.map((id) => app.byId.get(id)).filter(Boolean).sort((a, b) => a.s - b.s);
             return `<section class="person">${cardHtml(x.profile, { compact: true })}
               ${c.tags.length ? `<p class="fine">Both into ${c.tags.map((t) => '#' + esc(t)).join(' ')}</p>` : ''}
+              ${c.langs?.length ? `<p class="fine"><b>You both speak ${c.langs.map(esc).join(', ')}.</b></p>` : ''}
               ${same.length ? `<p class="fine"><b>Say hi at:</b> ${same.slice(0, 3).map((s) => `<a href="#/s/${s.id}">${esc(s.n)}</a> (${dayLabel(dayKey(s.s, tz()))} ${hm(s.s, tz())})`).join(', ')}</p>` : ''}
-              <p class="row">${x.allowAi === false ? '<span class="fine">Prefers no AI lookups</span>' : `<button type="button" class="btn" data-act="meet" data-key="${key}">Ask my AI about ${esc(x.profile.name || 'them')}</button>`}<button type="button" class="link danger" data-act="drop-card" data-key="${key}">Remove</button></p></section>`;
+              ${x.allowAi === false ? `<p class="guard info">${esc(x.profile.name || 'They')} prefer${x.profile.name ? 's' : ''} not to be looked up with AI. Say hi in person!</p>` : `<details class="meet-d"><summary>Ask my AI about ${esc(x.profile.name || 'them')}</summary>${meetBlock(key)}</details>`}
+              <p class="row"><button type="button" class="link danger" data-act="drop-card" data-key="${key}">Remove card</button></p></section>`;
           })
           .join('')
-      : `<section class="card empty-plan">${kkukiSvg('basic', 'none', 70)}<p>No cards yet. At CHI, scan someone’s Kkuk QR, or open a card link they send you.</p></section>`
+      : `<section class="card empty-plan">${kkukiSvg('basic', 'none', 70)}<p>No cards yet. At CHI, scan someone’s Kkuk QR, or open a card link they send you.</p>
+        <ol class="steps left"><li>You swap cards. Each was written by its owner’s own AI.</li><li>Kkuk shows what you share and where you’ll both be.</li><li>One tap: your AI, which knows you, reads their card and tells you how to say hi.</li></ol>
+        ${app.state.demo ? '' : '<button type="button" class="btn primary" data-act="demo-on">Try it with an example</button>'}</section>`
   }
   ${footer()}`;
 }
@@ -583,7 +712,7 @@ function aiButtons(which) {
     .join('');
 }
 function promptFor(which) {
-  if (which === 'intro') return profilePrompt(app.programme.conf);
+  if (which === 'intro') return profilePrompt(app.programme.conf, comfortRules(app.state.prefs.comfort, 'card'));
   if (which === 'schedule') return app.lastPrompt || '';
   if (which === 'recap') return recapText();
   if (which.startsWith('meet:')) {
@@ -730,6 +859,15 @@ function viewAbout() {
       <li>Your plan and stamps live in this browser’s storage. Shared links carry only session numbers and an optional name.</li>
       <li>The only network requests are for the app itself and the public CHI programme feed.</li>
     </ul>
+    <h2 class="h-small" id="left">What left this phone</h2>
+    <p class="fine">Every prompt you copied and every link you shared, recorded only here so you can see it. Nothing else has left.</p>
+    ${
+      (app.state.ledger || []).length
+        ? `<ol class="ledger">${app.state.ledger
+            .map((x) => `<li><span class="num">${new Date(x.at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span> ${esc(x.what)} <b>→ ${esc(x.to)}</b></li>`)
+            .join('')}</ol><p><button type="button" class="link" data-act="clear-ledger">Clear this list</button></p>`
+        : '<p class="guard ok">Nothing yet. Kkuk has sent nothing anywhere.</p>'
+    }
     <p><button type="button" class="btn" data-act="forget">Forget everything on this device</button></p>
     <h2 class="h-small">Programme data</h2>
     <p>Programme data © ACM ${esc(c.short)}, licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener">CC BY-NC-SA 4.0</a>, from the <a href="https://chidigitalexperience.org/programme-data/" rel="noopener">CHI Digital Experience feed</a>. Kkuk for CHI is non-commercial.</p>
@@ -772,11 +910,14 @@ async function render() {
     html = viewCard(parts[1]);
   } else if (tab === 'me') html = viewMe();
   else if (tab === 'people') html = viewPeople();
-  else if (tab === 'about') html = viewAbout();
+  else if (tab === 'about' || tab === 'privacy') html = viewAbout();
   else html = viewHome();
+  if (app.state.demo)
+    html = `<div class="demo-bar" role="note"><span>You’re looking at an example attendee.</span><button type="button" class="btn" data-act="demo-off">Leave example</button></div>` + html;
   main.innerHTML = html;
+  if (tab === 'privacy') requestAnimationFrame(() => $('#left')?.scrollIntoView());
   for (const a of document.querySelectorAll('.tabbar a')) {
-    const map = { s: '', p: 'people', c: 'people', me: 'people', about: 'home' };
+    const map = { s: '', p: 'people', c: 'people', me: 'people', about: 'home', privacy: 'home' };
     const on = a.dataset.tab === (tab in map ? map[tab] : tab);
     a.classList.toggle('on', on);
     if (on) a.setAttribute('aria-current', 'page');
@@ -843,8 +984,8 @@ function makePrompt(form) {
   const interests = ($('#interests')?.value || '').slice(0, 4000);
   const pace = form.querySelector('input[name=pace]:checked')?.value || 'balanced';
   const ds = [...form.querySelectorAll('input[name=day]:checked')].map((i) => i.value);
-  const comfort = [...form.querySelectorAll('input[name=comfort]:checked')].map((i) => i.value);
-  app.state.prefs = { ...app.state.prefs, interests, pace, days: ds, comfort };
+  const comfort = app.state.prefs.comfort || [];
+  app.state.prefs = { ...app.state.prefs, interests, pace, days: ds };
   persist();
   refreshScores();
   const cands = shortlist(app.programme, app.scores, { days: ds });
@@ -862,6 +1003,14 @@ document.addEventListener('click', async (e) => {
   if (!el) return;
   const act = el.dataset.act;
   const id = Number(el.dataset.id);
+  if (act === 'demo-on') return startDemo();
+  if (act === 'demo-off') return endDemo();
+  if (act === 'clear-ledger') {
+    app.state.ledger = [];
+    persist();
+    render.keepScroll = true;
+    return render();
+  }
   if (act === 'kkuk') {
     e.preventDefault();
     toggleKkuk(id, el);
@@ -910,9 +1059,11 @@ document.addEventListener('click', async (e) => {
         /* cancelled: fall back to copy */
       }
     }
+    logLeft('Your card and plan, as a link', 'Share');
     toast((await copy(url)) ? 'Link copied.' : url);
   } else if (act === 'share-card') {
     const url = myCardUrl();
+    logLeft(`Your card${shareOpts().plan ? ' and plan' : ''}, as a link`, 'Share');
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
       try {
         await navigator.share({ title: 'My Kkuk card', text: `My card for ${app.programme.conf.short}`, url });
@@ -923,7 +1074,8 @@ document.addEventListener('click', async (e) => {
     }
     toast((await copy(url)) ? 'Card link copied.' : url);
   } else if (act === 'copy-intro') {
-    toast((await copy(profilePrompt(app.programme.conf))) ? 'Intro prompt copied. Paste it into your AI.' : 'Open “See the intro prompt” and copy it.');
+    logLeft('Intro prompt', 'Clipboard');
+    toast((await copy(promptFor('intro'))) ? 'Intro prompt copied. Paste it into your AI.' : 'Open “See the intro prompt” and copy it.');
   } else if (act === 'read-intro') {
     const prof = parseProfile($('#intro-reply').value);
     if (!prof) {
@@ -941,8 +1093,10 @@ document.addEventListener('click', async (e) => {
     const k = el.dataset.key;
     const who = k === 'pending' ? app.pendingCard : app.state.people[k];
     if (!who || who.allowAi === false) return;
+    logLeft(`Prompt about ${who.profile.name || 'a card you received'}`, 'Clipboard');
     toast((await copy(meetFor(who.profile, who.ids))) ? 'Copied. Paste it into your AI.' : 'Copy failed. Try again.');
   } else if (act === 'recap') {
+    logLeft('Recap prompt', 'Clipboard');
     toast((await copy(recapText())) ? 'Recap prompt copied. Paste it into your AI.' : 'Copy failed.');
   } else if (act === 'open-ai') {
     const ai = AIS[el.dataset.ai];
@@ -951,6 +1105,10 @@ document.addEventListener('click', async (e) => {
     // Long prompts (the schedule) don't fit in a link: open the AI and paste.
     const url = ai.q && text.length < 6000 ? ai.q(text) : ai.base;
     window.open(url, '_blank', 'noopener'); // open first: browsers only allow it right after the tap
+    const names = { intro: 'Intro prompt', schedule: 'Schedule prompt', recap: 'Recap prompt' };
+    const w = el.dataset.which;
+    const who = w.startsWith('meet:') ? (w === 'meet:pending' ? app.pendingCard : app.state.people[w.slice(5)]) : null;
+    logLeft(names[w] || `Prompt about ${who?.profile.name || 'someone you met'}`, ai.label);
     const ok = await copy(text);
     toast(url === ai.base ? (ok ? `Copied. Paste it into ${ai.label}.` : `Open ${ai.label} and paste the prompt.`) : `Opening ${ai.label} with your prompt. It’s copied too.`);
   } else if (act === 'keep-card') {
@@ -976,6 +1134,7 @@ document.addEventListener('click', async (e) => {
     render.keepScroll = true;
     render();
   } else if (act === 'copy-prompt') {
+    logLeft('Schedule prompt', 'Clipboard');
     toast((await copy(app.lastPrompt || '')) ? 'Prompt copied. Paste it into your AI.' : 'Select the text below and copy it.');
   } else if (act === 'read-reply') {
     app.lastReplyText = $('#reply').value;
@@ -1019,7 +1178,7 @@ document.addEventListener('submit', (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
     const old = app.state.prefs.profile || {};
-    app.state.prefs.profile = cleanProfile({ ...old, name: f.get('name'), tagline: f.get('tagline'), tags: String(f.get('tags')).split(','), ask: f.get('ask'), seek: f.get('seek') });
+    app.state.prefs.profile = cleanProfile({ ...old, name: f.get('name'), tagline: f.get('tagline'), tags: String(f.get('tags')).split(','), ask: f.get('ask'), seek: f.get('seek'), langs: String(f.get('langs') || '').split(',') });
     app.state.prefs.name = app.state.prefs.profile.name;
     persist();
     refreshScores();
@@ -1043,6 +1202,21 @@ document.addEventListener('change', (e) => {
   if (e.target.id === 'type') {
     const list = $('#list');
     list.innerHTML = browseList(list.dataset.day, $('#q').value, e.target.value);
+  } else if (e.target.name === 'lang') {
+    app.state.prefs.lang = e.target.value;
+    persist();
+    toast(e.target.value === 'English' ? 'Prompts in English.' : `Your AI will answer in ${e.target.value}.`);
+    render.keepScroll = true;
+    render.focus = false;
+    render();
+  } else if (e.target.name === 'comfort') {
+    const on = new Set(app.state.prefs.comfort || []);
+    if (e.target.checked) on.add(e.target.value);
+    else on.delete(e.target.value);
+    app.state.prefs.comfort = Object.keys(COMFORT).filter((k) => on.has(k));
+    persist();
+    for (const i of document.querySelectorAll(`input[name=comfort][value="${e.target.value}"]`)) i.checked = e.target.checked;
+    toast(e.target.checked ? `Got it: “${COMFORT[e.target.value].label}”. Your prompts will adapt.` : 'Removed.');
   } else if (e.target.closest('#share-opts')) {
     const f = new FormData($('#share-opts'));
     app.state.prefs.share = { plan: f.get('plan') === 'on', ai: f.get('ai') === 'on', exp: f.get('exp') || 'week' };

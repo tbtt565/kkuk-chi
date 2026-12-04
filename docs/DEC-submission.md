@@ -41,13 +41,15 @@ A conference app can't run a personal AI for every attendee, and it shouldn't ho
 
 4. Guardrails: bring your own AI, keep your own data. Your AI knows more about you than belongs on a badge. Kkuk runs a badge test on your card, on your phone, for contact details, confidential work and personal sensitive details, and asks rather than blocks. Every prompt and link shows a receipt of exactly what leaves your device. Consent travels with your card: your plan is off by default, you decide whether people may ask their AI about you, and your card expires when you say. Prompts about other people tell the AI not to look them up or remember them.
 
+Language: Kkuk's screens are in English, but your AI speaks yours. It answers in your language and gives openers in English with a translation; cards show "happy to chat in" and point out shared languages.
+
 5. Kkuk what you make it to. "Kkuk" (꾹) is the Korean sound of pressing a stamp. Stamp the sessions you attend; afterwards your AI turns them into a recap.
 
 Also: whole-week search, abstracts and ACM DL links, calendar export, offline support for conference Wi-Fi, dark mode, and live updates: Kkuk polls the official version.json every minute and warns you if a session in your plan changes room or time.
 
 No accounts, cookies, analytics, ads or backend: it is a static site, and everything personal stays in your browser. Kkuk began as a Korean service for AI-made travel itineraries; here, your AI does the knowing, Kkuk does the organising, and you do the meeting.
 
-(단어 수 약 465개)
+(단어 수 약 500개)
 
 **Third-party libraries, APIs, models, AI tools:**
 - CHI programme feed (chidigitalexperience.org), CC BY-NC-SA 4.0, attributed in the app
@@ -58,11 +60,11 @@ No accounts, cookies, analytics, ads or backend: it is a static site, and everyt
 
 **Personal data handling:** Privacy guardrails are a core feature ("bring your own AI, keep your own data"): an on-device badge test checks the AI-written card for contact details, confidential work and personal sensitive details before sharing; every prompt and link shows a receipt of what leaves the device; consent travels with each card (plan off by default, opt-out of AI intros, expiry); prompts that carry another attendee's card tell the AI not to look them up or save them to memory. Beyond that, nothing is collected. No accounts, cookies, analytics or server-side storage. Plan, stamps, card and collected cards are stored in the user's own browser (localStorage) and can be deleted with one button ("Forget everything on this device"). Shared links contain only the card fields the user chose and session ids. The app's only network requests are its own static files and the public CHI programme feed.
 
-**Accessibility (optional):** "Make it work for me" options (small talk is hard for me, English isn't my first language, I need regular breaks, first CHI) shape every prompt: gentler days, low-pressure openers, simple English, jargon explained. Venue accessibility info is linked on every page. The badge test protects attendees from exposing sensitive identity details. Free with any AI's free tier, no account, works offline. Automated audit with axe-core (WCAG 2.1 AA + best practices): 0 violations on every screen, light and dark. Also: semantic landmarks and headings, skip link, focus moved to the page heading on navigation, visible focus rings, aria-pressed toggles, live-region announcements, 44px+ tap targets, prefers-reduced-motion and dark mode supported. Every AI step has a manual alternative (type your interests yourself, browse and kkuk sessions directly).
+**Accessibility (optional):** Language: your AI answers in any of 24 languages while cards stay readable in English, with shared languages highlighted. "Make it work for me" options (small talk is hard for me, English isn't my first language, I need regular breaks, first CHI) shape every prompt: gentler days, low-pressure openers, simple English, jargon explained. Venue accessibility info is linked on every page. The badge test protects attendees from exposing sensitive identity details. Free with any AI's free tier, no account, works offline. Automated audit with axe-core (WCAG 2.1 AA + best practices): 0 violations on every screen, light and dark. Also: semantic landmarks and headings, skip link, focus moved to the page heading on navigation, visible focus rings, aria-pressed toggles, live-region announcements, 44px+ tap targets, prefers-reduced-motion and dark mode supported. Every AI step has a manual alternative (type your interests yourself, browse and kkuk sessions directly).
 
 **LLM / AI components (optional):** Bring-your-own-AI by design: Kkuk generates three kinds of prompts (attendee card, schedule from an on-device shortlist, "your AIs meet first" introduction, plus a post-conference recap) and parses the replies with a forgiving parser (JSON with smart quotes/trailing commas, or plain lists). No AI runs on our side, so there is no AI cost, no API key, and no attendee data sent to any model by us.
 
-**Functional vs mocked (optional):** Everything is functional against the real CHI 2026 programme and the organisers' sandbox feed (selectable on the About page). Nothing is mocked. Switching to the CHI 2027 feed is a one-line change once it is published; the live-update path already runs against the 2026 and sandbox feeds.
+**Functional vs mocked (optional):** For judging: the first screen has "See it in 10 seconds: try an example attendee", a clearly labelled example (card, plan, stamp, two received cards, one of which opts out of AI intros) so every feature can be explored without pasting into an AI. Leaving the example restores the user's own data. Everything is functional against the real CHI 2026 programme and the organisers' sandbox feed (selectable on the About page). Nothing is mocked. Switching to the CHI 2027 feed is a one-line change once it is published; the live-update path already runs against the 2026 and sandbox feeds.
 
 ---
 
@@ -78,10 +80,10 @@ No accounts, cookies, analytics, ads or backend: it is a static site, and everyt
 "One tap opens my own AI with the prompt already in. It knows me, so it writes my attendee card in my voice. But my AI knows more about me than belongs on a badge. Kkuk's badge test checks the card on my phone and asks before anything personal goes public. It never blocks me: it's my card."
 
 **1:05–1:50 2단계: 나에게 맞는 일정** (Make it work for me 체크: Small talk is hard / English isn't my first language → 프롬프트 → AI → 붙여넣기 → My plan)
-"I tell Kkuk what I need: small talk is hard for me, English isn't my first language. My AI plans gentler days, with reasons in simple English, and one wildcard outside my bubble. Where two picks clash, Kkuk asks one question: which would I regret missing more?"
+"I tell Kkuk what I need: small talk is hard for me, English isn't my first language, and my language is Korean. My AI plans gentler days, with reasons in simple English, and one wildcard outside my bubble. Where two picks clash, Kkuk asks one question: which would I regret missing more?"
 
 **1:50–2:50 킥: AI끼리 먼저 인사** (My card의 공유 설정과 영수증 → QR → 상대 카드 열기 → You two → ChatGPT ↗ → 답변: 부담 없는 첫마디)
-"Sharing is my choice: my plan is off by default, I decide whether people may ask their AI about me, and my card expires when I say. Every share shows a receipt of exactly what leaves my phone. We swap cards. Then my AI reads their card, written by their AI, and gives me low-pressure openers in simple English, plus a graceful way to end the chat. It's told not to look them up or remember them. Two personal AIs broker an introduction, with no server and no matching algorithm."
+"Sharing is my choice: my plan is off by default, I decide whether people may ask their AI about me, and my card expires when I say. Every share shows a receipt of exactly what leaves my phone. We swap cards. Then my AI reads their card, written by their AI, and explains it to me in Korean, with low-pressure openers in simple English to say out loud, and a graceful way to end the chat. And Kkuk notices we both speak Korean. It's told not to look them up or remember them. Two personal AIs broker an introduction, with no server and no matching algorithm."
 
 **2:50–3:20 도장과 회고** (세션 페이지 → I was here → Plan의 recap)
 "When I make it to a session, I press 꾹, a stamp. After CHI, my AI turns my stamps into a recap."

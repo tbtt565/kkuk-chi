@@ -130,3 +130,19 @@ test('consent and expiry travel with the card; prompts carry the privacy rules',
   assert.match(profilePrompt(P.conf), /name badge/);
   assert.match(meetPrompt(P.conf, {}, { name: 'B' }), /Do not save anything about them to your memory/);
 });
+
+import { comfortRules } from '../js/comfort.js';
+
+test('your AI speaks your language; cards stay readable and show shared languages', () => {
+  const meet = comfortRules(['smalltalk'], 'meet', '한국어').join('\n');
+  assert.match(meet, /analysis in 한국어/);
+  assert.match(meet, /opener in English/);
+  assert.match(comfortRules([], 'card', '한국어').join(''), /card itself in English/);
+  assert.equal(comfortRules([], 'plan', 'English').length, 0);
+  const me = { tags: [], langs: ['English', '한국어'] };
+  const them = { tags: [], langs: ['english', '한국어', 'Deutsch'] };
+  assert.deepEqual(inCommon(me, them, [], []).langs, ['한국어']); // English alone isn't news at CHI
+  const back = decodeCard(encodeCard('chi2026', { name: 'Mina', langs: ['English', '한국어'] }));
+  assert.deepEqual(back.profile.langs, ['English', '한국어']);
+  assert.deepEqual(parseProfile('{"tagline":"x","languages":["English","日本語"]}').langs, ['English', '日本語']);
+});
