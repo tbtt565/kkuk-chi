@@ -2,7 +2,7 @@
 //   picks:  { [sessionId]: { why?, wildcard?, at } }   sessions you kkuk'd (planned)
 //   stamps: { [sessionId]: at }                        sessions you were actually at
 //   prefs:  { interests, pace, days, name, profile }   profile = the card your AI wrote
-//   people: { [cardKey]: { profile, ids, at } }        cards you collected from others
+//   people: { [cardKey]: { profile, ids, at, hi? } }   cards you collected; hi = { before, after } (Hi check)
 //   ledger: [{ at, what, to }]                         what left this phone (kept only here)
 
 const KEY = (edition) => `kkuk-chi:v1:${edition}`;

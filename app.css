@@ -345,3 +345,23 @@ textarea { resize: vertical; line-height: 1.45; margin-top: 10px; }
 .lang-sel { display: flex; gap: 10px; align-items: center; font-weight: 650; margin-top: 14px; }
 .lang-sel select { max-width: 60vw; width: auto; }
 .kick-sub { display: block; font-size: 13px; font-weight: 600; opacity: 0.85; margin-top: 2px; }
+
+/* fixes + insight */
+.chips legend.sr { width: 1px; margin: 0; }
+.why-link { display: grid; gap: 4px; text-decoration: none; color: var(--ink); margin-top: 10px; }
+.why-link b { font-size: 17px; }
+.why-link span { font-size: 14px; color: var(--muted); }
+.why-card h2 { font-size: 18px; }
+.cite { font-size: 13px; color: var(--muted); margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.hicheck { margin: 10px 6px 0; padding: 12px 14px; border-radius: 16px; background: var(--surface); border: 1.5px solid var(--line); font-size: 15px; }
+.hicheck .h-small { margin-bottom: 6px; }
+.hi-scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
+.hi-n { min-height: 46px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface-2); color: var(--ink); font-size: 17px; font-weight: 700; cursor: pointer; }
+.hi-n:hover { border-color: var(--cobalt); }
+.hi-ends { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+.bubble-bar { display: flex; gap: 2px; height: 16px; border-radius: 999px; overflow: hidden; background: var(--ink); border: 2px solid var(--ink); }
+.b-close { background: var(--cobalt); }
+.b-stretch { background: #9fb0ff; }
+.b-outside { background: var(--lime); }
+.bubble-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; font-size: 14.5px; }
+.sw { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--ink); margin-right: 5px; vertical-align: -1px; }
