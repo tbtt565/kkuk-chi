@@ -1,0 +1,95 @@
+# CHI 2027 DEC 제출 준비물 (Kkuk for CHI)
+
+마감: **2026년 12월 5일(토) 오후 8시 59분 (한국 시간)** = 12월 4일 23:59 UTC−12
+제출 폼: https://forms.cloud.microsoft/e/8SBbmYZuRa (중간 저장이 안 되니 아래 답을 미리 복사해 두세요)
+
+## 남은 일 (직접 해야 하는 것)
+
+1. GitHub에 빈 저장소 `kkuk-chi` 만들기 (처음엔 비공개도 괜찮아요)
+2. 제가 코드를 올린 뒤: 저장소를 **Public**으로 전환
+3. Settings → Pages → Branch `main` / `/ (root)` → Save. 1~2분 뒤 `https://tbtt565.github.io/kkuk-chi/` 에서 열리는지 확인
+4. 시연 영상 녹화 (아래 대본, 5분 이내) → YouTube "일부 공개(Unlisted)"로 올려 링크 받기
+5. 폼 작성 및 제출
+
+---
+
+## 폼 답변 (영어, 그대로 붙여넣기)
+
+**App name:** Kkuk for CHI
+
+**Tagline (max 80):** Your AI already knows you. Let it introduce you at CHI.
+
+**One-line description (max 150):** Bring your own AI: it writes your attendee card, plans one session per slot with reasons, and briefs you on people you meet. No accounts, no server.
+
+**Icon:** `icons/icon-512.png` (in the repository)
+
+**Demo URL:** https://tbtt565.github.io/kkuk-chi/
+
+**Repository:** https://github.com/tbtt565/kkuk-chi (MIT)
+
+**Target attendees:** First-time and early-career attendees overwhelmed by 25+ parallel sessions; students and researchers who want to meet people in their niche; anyone who already uses an AI assistant daily.
+
+**Full description (max 500 words):**
+
+A conference app can't run a personal AI for every attendee, and it shouldn't hold what that AI would need to know about you. But most CHI attendees already talk to an AI every day that does know them: ChatGPT, Claude or Gemini, with memory and months of conversations. Kkuk for CHI is built on that observation. It never calls an AI itself. It writes prompts you paste into your own AI, and turns the answers into things you can use and show. Your personal AI becomes a way to express who you are.
+
+1. Your AI introduces you. One prompt asks the AI that knows you to write your attendee card, in your voice: a tagline, interest tags, "ask me about", and "I'd love to meet". It becomes a shareable card with a QR code.
+
+2. Your AI plans your week. Up to 27 sessions run at the same time. Kkuk ranks all ~450 sessions on your phone (TF-IDF over titles, keywords and abstracts) and shortlists about 90, so the prompt fits any AI. Your AI picks one session per slot, explains each pick, and adds one deliberate wildcard outside your bubble. Pasting the answer back fills your plan; clashes appear as a single decision: "which one would you regret missing more?"
+
+3. Your AIs meet first. When you swap cards by QR or link, Kkuk shows what you have in common and the sessions you'll both attend. One tap copies a prompt with their card (written by their AI) and yours. Your AI, which knows you, tells you where your work genuinely connects, three openers in your voice, and where to catch them. Two personal AIs broker an introduction without any server, directory or matching algorithm.
+
+4. Kkuk what you make it to. "Kkuk" (꾹) is the Korean sound of pressing a stamp. Stamp the sessions you actually attend; afterwards, your AI turns your stamps into a recap and follow-up threads.
+
+Also: browse and search the whole week, session pages with abstracts and ACM DL links, calendar export, shareable plans, offline support for conference Wi-Fi, light and dark mode. During CHI, Kkuk polls the official version.json every minute and warns you if a session in your plan changes room or time.
+
+Privacy by design: no accounts, cookies, analytics, ads or backend. It is a static site. Everything personal stays in your browser's storage; you can read every prompt before copying it, and nothing leaves your device unless you paste it into your own AI. Share links carry only card fields and session ids.
+
+Kkuk began as a Korean service that turns AI-made travel itineraries into phone-friendly pages. This edition brings the same idea to CHI: your AI does the knowing, Kkuk does the organising, and you do the meeting.
+
+(단어 수 약 440)
+
+**Third-party libraries, APIs, models, AI tools:**
+- CHI programme feed (chidigitalexperience.org), CC BY-NC-SA 4.0, attributed in the app
+- QR Code Generator for JavaScript 1.4.4 (Kazuhiko Arase, MIT)
+- Space Grotesk font (SIL OFL 1.1)
+- No AI model or API is called by the app. Users paste prompts into an AI assistant of their own choice.
+- Development: built with help from Claude (Anthropic) as a coding assistant.
+
+**Personal data handling:** None collected. No accounts, cookies, analytics or server-side storage. Plan, stamps, card and collected cards are stored in the user's own browser (localStorage) and can be deleted with one button ("Forget everything on this device"). Shared links contain only the card fields the user chose and session ids. The app's only network requests are its own static files and the public CHI programme feed.
+
+**Accessibility (optional):** Semantic landmarks and headings, skip link, focus moved to the page heading on navigation, visible focus rings, aria-pressed toggles, live-region announcements, 44px+ tap targets, prefers-reduced-motion and dark mode supported. Every AI step has a manual alternative (type your interests yourself, browse and kkuk sessions directly).
+
+**LLM / AI components (optional):** Bring-your-own-AI by design: Kkuk generates three kinds of prompts (attendee card, schedule from an on-device shortlist, "your AIs meet first" introduction, plus a post-conference recap) and parses the replies with a forgiving parser (JSON with smart quotes/trailing commas, or plain lists). No AI runs on our side, so there is no AI cost, no API key, and no attendee data sent to any model by us.
+
+**Functional vs mocked (optional):** Everything is functional against the real CHI 2026 programme and the organisers' sandbox feed (selectable on the About page). Nothing is mocked. Switching to the CHI 2027 feed is a one-line change once it is published; the live-update path already runs against the 2026 and sandbox feeds.
+
+---
+
+## 시연 영상 대본 (약 3분 30초, 영어 내레이션)
+
+폰 화면 녹화(아이폰: 제어센터 → 화면 기록)로 찍고, 내레이션은 아래를 읽으면 돼요. 화면은 실제 앱 + ChatGPT(또는 Claude) 앱을 오가요.
+
+**0:00–0:20 문제 제기** (홈 화면)
+"At CHI, up to 27 sessions run at the same time. A conference app can't run a personal AI for every one of us. But most of us already talk to one every day that knows us well. Kkuk for CHI is built on that."
+
+**0:20–1:00 1단계: 내 AI가 나를 소개** (Your AI 탭 → Copy intro prompt → ChatGPT에 붙여넣기 → 답 복사 → Make my card)
+"Step one: I copy the intro prompt into my own AI. It knows me, so it writes my attendee card, in my voice. I paste it back, and that's my card. Kkuk never saw my chats."
+
+**1:00–1:50 2단계: 내 AI가 일정을 짠다** (Shape your week → Copy schedule prompt → AI → 붙여넣기 → Kkuk all → My plan)
+"Step two: Kkuk ranks all 450 sessions on my phone and shortlists 90. My AI picks one per slot, with a reason for each, plus a wildcard outside my bubble. Paste it back, and my week is planned. Where two picks clash, Kkuk asks me one question: which one would I regret missing more?"
+
+**1:50–2:50 킥: AI끼리 먼저 인사** (My card QR 보여주기 → 다른 폰/브라우저로 상대 카드 열기 → You two 박스 → Ask my AI about them → AI 답변 보여주기)
+"Here's the part I love. We swap cards by QR. Kkuk shows what we have in common and where we'll both be. Then I tap 'Ask my AI about them'. Their card was written by their AI; mine knows me. My AI tells me where our work really connects and gives me three openers for the coffee line. Two personal AIs introduced us, with no server and no matching algorithm."
+
+**2:50–3:15 도장** (세션 페이지 → I was here 도장 → Plan의 recap)
+"And when I actually make it to a session, I press 꾹, a stamp. After CHI, my stamps become a recap my AI writes for me."
+
+**3:15–3:30 마무리** (About 페이지)
+"No accounts, no tracking, no backend. Works offline, follows live room changes. Your AI does the knowing, Kkuk does the organising, and you do the meeting. Kkuk for CHI."
+
+### 녹화 팁
+- 미리 한 번 돌려서 AI 답변을 받아 두면, 녹화 때 기다리는 시간을 편집으로 자를 수 있어요.
+- 상대 카드는 제가 만든 예시 링크(아래)를 쓰면 돼요. 실제 친구가 있으면 더 좋고요.
+- 예시 상대 카드 (Alex, 다크패턴 연구자, 관련 세션 3개 포함). 다른 브라우저나 시크릿 창에서 여세요:
+  https://tbtt565.github.io/kkuk-chi/#/c/eyJ2IjoxLCJlIjoiY2hpMjAyNiIsIm4iOiJBbGV4IiwibCI6IkkgZGVzaWduIGNoZWNrb3V0IGZsb3dzIHRoYXQgZG9uJ3QgdHJpY2sgcGVvcGxlIiwiZyI6WyJkYXJrIHBhdHRlcm5zIiwiZS1jb21tZXJjZSIsImRlc2lnbiBldGhpY3MiXSwiYSI6Im15IGF1ZGl0IG9mIDIwMCBzaG9wcGluZyBhcHBzIiwiayI6InBzeWNob2xvZ2lzdHMgd2hvIG1vZGVsIGhvdyBwZW9wbGUgY2hvb3NlIiwiaSI6IjRsdm0uYjguN2VvIn0
