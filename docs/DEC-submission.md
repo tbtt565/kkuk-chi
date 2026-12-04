@@ -45,11 +45,11 @@ Language: Kkuk's screens are in English, but your AI speaks yours. It answers in
 
 5. Kkuk what you make it to. "Kkuk" (꾹) is the Korean sound of pressing a stamp. Stamp the sessions you attend; afterwards your AI turns them into a recap.
 
-Also: whole-week search, abstracts and ACM DL links, calendar export, offline support for conference Wi-Fi, dark mode, and live updates: Kkuk polls the official version.json every minute and warns you if a session in your plan changes room or time.
+Also: search, calendar export, offline use, dark mode, and live updates that warn you when a session in your plan changes room or time.
 
-No accounts, cookies, analytics, ads or backend: it is a static site, and everything personal stays in your browser. Kkuk began as a Korean service for AI-made travel itineraries; here, your AI does the knowing, Kkuk does the organising, and you do the meeting.
+No accounts, cookies, analytics, ads or backend: it is a static site, and everything personal stays in your browser. Your AI does the knowing, Kkuk does the organising, and you do the meeting.
 
-(단어 수 약 500개)
+(단어 수 약 473개)
 
 **Third-party libraries, APIs, models, AI tools:**
 - CHI programme feed (chidigitalexperience.org), CC BY-NC-SA 4.0, attributed in the app
