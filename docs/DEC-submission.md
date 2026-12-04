@@ -91,7 +91,7 @@ No accounts, cookies, analytics, ads or backend: it is a static site, and everyt
 **1:05–2:05 킥 ② AI Hi (가장 길게)** (My card의 공유 설정과 영수증 → QR → 상대 카드 열기 → AI Hi → ChatGPT ↗ → 답변)
 자막: **② AI Hi! Your AIs say hi first**
 "Sharing is my choice. My plan is off by default, I decide whether people may ask their AI about me, and my card expires when I say. Every share shows a receipt of exactly what leaves my phone.
-We swap cards by QR. Kkuk shows what we share, the sessions we'll both be at, and that we both speak Korean. Then one tap sends both cards to my AI. It's told not to look Alex up and not to remember them.
+We swap cards by QR. Kkuk shows what we share, the sessions we'll both be at, and that we both speak Korean. Then one tap sends both cards to my AI. The AIs never talk to each other directly: each speaks through the card it wrote. My AI is told not to look Alex up and not to remember them.
 My AI explains Alex to me in Korean, gives me low-pressure openers in simple English to say out loud, and even a graceful way to end the chat. Two personal AIs broker an introduction, with no server and no matching algorithm."
 
 **2:05–2:40 킥 ③ 나에게 맞는 일정** (Make it work for me 체크: Small talk is hard / English isn't my first language, My language: 한국어 → 일정 프롬프트 → 답 붙여넣기 → My plan의 겹침 질문)
