@@ -66,27 +66,28 @@ No accounts, cookies, analytics, ads or backend: it is a static site, and everyt
 
 ---
 
-## 시연 영상 대본 (약 3분 30초, 영어 내레이션)
+## 시연 영상 대본 (약 4분, 영어 내레이션)
 
-폰 화면 녹화(아이폰: 제어센터 → 화면 기록)로 찍고, 내레이션은 아래를 읽으면 돼요. 화면은 실제 앱 + ChatGPT(또는 Claude) 앱을 오가요.
+노리는 상: **Best for Inclusion & Accessibility** (참신성 점수는 덤으로). 그래서 영상의 무게중심을 "누구나 편하게"와 "개인정보 가드레일"에 둬요.
+폰 화면 녹화(아이폰: 제어센터 → 화면 기록)로 찍고, 화면은 실제 앱과 ChatGPT(또는 Claude) 앱을 오가요.
 
-**0:00–0:20 문제 제기** (홈 화면)
-"At CHI, up to 27 sessions run at the same time. A conference app can't run a personal AI for every one of us. But most of us already talk to one every day that knows us well. Kkuk for CHI is built on that."
+**0:00–0:25 문제 제기** (홈 화면)
+"At CHI, up to 27 sessions run at once, and the people who struggle most are the ones who find small talk hard, are new, or work in a second language. A conference app can't run a personal AI for each of us. But most of us already talk to one every day that knows us. Kkuk for CHI is built on that."
 
-**0:20–1:00 1단계: 내 AI가 나를 소개** (Your AI 탭 → Copy intro prompt → ChatGPT에 붙여넣기 → 답 복사 → Make my card)
-"Step one: I copy the intro prompt into my own AI. It knows me, so it writes my attendee card, in my voice. I paste it back, and that's my card. Kkuk never saw my chats."
+**0:25–1:05 1단계: 내 AI가 나를 소개 + 배지 테스트** (Your AI → Claude ↗ 버튼, 프롬프트가 미리 채워진 채 열림 → 답 복사 → Make my card → 배지 테스트 경고 보여주기)
+"One tap opens my own AI with the prompt already in. It knows me, so it writes my attendee card in my voice. But my AI knows more about me than belongs on a badge. Kkuk's badge test checks the card on my phone and asks before anything personal goes public. It never blocks me: it's my card."
 
-**1:00–1:50 2단계: 내 AI가 일정을 짠다** (Shape your week → Copy schedule prompt → AI → 붙여넣기 → Kkuk all → My plan)
-"Step two: Kkuk ranks all 450 sessions on my phone and shortlists 90. My AI picks one per slot, with a reason for each, plus a wildcard outside my bubble. Paste it back, and my week is planned. Where two picks clash, Kkuk asks me one question: which one would I regret missing more?"
+**1:05–1:50 2단계: 나에게 맞는 일정** (Make it work for me 체크: Small talk is hard / English isn't my first language → 프롬프트 → AI → 붙여넣기 → My plan)
+"I tell Kkuk what I need: small talk is hard for me, English isn't my first language. My AI plans gentler days, with reasons in simple English, and one wildcard outside my bubble. Where two picks clash, Kkuk asks one question: which would I regret missing more?"
 
-**1:50–2:50 킥: AI끼리 먼저 인사** (My card QR 보여주기 → 다른 폰/브라우저로 상대 카드 열기 → You two 박스 → Ask my AI about them → AI 답변 보여주기)
-"Here's the part I love. We swap cards by QR. Kkuk shows what we have in common and where we'll both be. Then I tap 'Ask my AI about them'. Their card was written by their AI; mine knows me. My AI tells me where our work really connects and gives me three openers for the coffee line. Two personal AIs introduced us, with no server and no matching algorithm."
+**1:50–2:50 킥: AI끼리 먼저 인사** (My card의 공유 설정과 영수증 → QR → 상대 카드 열기 → You two → ChatGPT ↗ → 답변: 부담 없는 첫마디)
+"Sharing is my choice: my plan is off by default, I decide whether people may ask their AI about me, and my card expires when I say. Every share shows a receipt of exactly what leaves my phone. We swap cards. Then my AI reads their card, written by their AI, and gives me low-pressure openers in simple English, plus a graceful way to end the chat. It's told not to look them up or remember them. Two personal AIs broker an introduction, with no server and no matching algorithm."
 
-**2:50–3:15 도장** (세션 페이지 → I was here 도장 → Plan의 recap)
-"And when I actually make it to a session, I press 꾹, a stamp. After CHI, my stamps become a recap my AI writes for me."
+**2:50–3:20 도장과 회고** (세션 페이지 → I was here → Plan의 recap)
+"When I make it to a session, I press 꾹, a stamp. After CHI, my AI turns my stamps into a recap."
 
-**3:15–3:30 마무리** (About 페이지)
-"No accounts, no tracking, no backend. Works offline, follows live room changes. Your AI does the knowing, Kkuk does the organising, and you do the meeting. Kkuk for CHI."
+**3:20–3:45 마무리** (About 페이지, 다크 모드, 오프라인)
+"Free with any AI, no account, no tracking, no backend. Works offline, follows live room changes, zero automated accessibility violations in light and dark mode. Your AI does the knowing, Kkuk does the organising, and you do the meeting."
 
 ### 녹화 팁
 - 미리 한 번 돌려서 AI 답변을 받아 두면, 녹화 때 기다리는 시간을 편집으로 자를 수 있어요.
