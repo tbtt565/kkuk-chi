@@ -70,29 +70,51 @@ No accounts, cookies, analytics, ads or backend: it is a static site, and everyt
 
 ## 시연 영상 대본 (약 4분, 영어 내레이션)
 
-노리는 상: **Best for Inclusion & Accessibility** (참신성 점수는 덤으로). 그래서 영상의 무게중심을 "누구나 편하게"와 "개인정보 가드레일"에 둬요.
-폰 화면 녹화(아이폰: 제어센터 → 화면 기록)로 찍고, 화면은 실제 앱과 ChatGPT(또는 Claude) 앱을 오가요.
+노리는 상: **Best for Inclusion & Accessibility**. 구성의 원칙은 세 가지예요.
+- **첫 15초 안에 킥(AI Hi)을 결과부터 보여준다.** 설명은 그다음에.
+- **킥마다 한 문장 이름표를 붙인다.** 화면 아래에 자막으로 크게: ① Your AI introduces you ② AI Hi! Your AIs say hi first ③ Your AI plans your week ④ Keep your own data
+- **"누가 편해지는가"를 계속 말한다.** 말 걸기가 어려운 사람, 처음 온 사람, 영어가 모국어가 아닌 사람.
 
-**0:00–0:25 문제 제기** (홈 화면)
-"At CHI, up to 27 sessions run at once, and the people who struggle most are the ones who find small talk hard, are new, or work in a second language. A conference app can't run a personal AI for each of us. But most of us already talk to one every day that knows us. Kkuk for CHI is built on that."
+폰 화면 녹화(아이폰: 제어센터 → 화면 기록)로 찍고, 앱과 ChatGPT(또는 Claude) 앱을 오가요.
 
-**0:25–1:05 1단계: 내 AI가 나를 소개 + 배지 테스트** (Your AI → Claude ↗ 버튼, 프롬프트가 미리 채워진 채 열림 → 답 복사 → Make my card → 배지 테스트 경고 보여주기)
-"One tap opens my own AI with the prompt already in. It knows me, so it writes my attendee card in my voice. But my AI knows more about me than belongs on a badge. Kkuk's badge test checks the card on my phone and asks before anything personal goes public. It never blocks me: it's my card."
+**0:00–0:15 콜드 오픈: 결과부터** (AI 답변 화면: 한국어 설명 + 영어 첫마디 → 앱의 Alex 카드로 컷)
+자막: **AI Hi! Your AIs say hi first.**
+"Before I met Alex, my AI had already read Alex's card, written by Alex's AI. It told me, in Korean, where our work connects, and gave me one easy sentence to say in English. This is Kkuk for CHI."
 
-**1:05–1:50 2단계: 나에게 맞는 일정** (Make it work for me 체크: Small talk is hard / English isn't my first language → 프롬프트 → AI → 붙여넣기 → My plan)
-"I tell Kkuk what I need: small talk is hard for me, English isn't my first language, and my language is Korean. My AI plans gentler days, with reasons in simple English, and one wildcard outside my bubble. Where two picks clash, Kkuk asks one question: which would I regret missing more?"
+**0:15–0:35 문제와 아이디어** (첫 화면: Your AI already knows you)
+"At CHI, up to 27 sessions run at once, and meeting people is hardest for those who find small talk hard, are new, or work in a second language. A conference app can't run a personal AI for each of us. But most of us already talk to one every day that knows us. Kkuk never calls an AI. It writes the prompts, and your own AI does the knowing."
 
-**1:50–2:50 킥: AI끼리 먼저 인사** (My card의 공유 설정과 영수증 → QR → 상대 카드 열기 → You two → ChatGPT ↗ → 답변: 부담 없는 첫마디)
-"Sharing is my choice: my plan is off by default, I decide whether people may ask their AI about me, and my card expires when I say. Every share shows a receipt of exactly what leaves my phone. We swap cards. Then my AI reads their card, written by their AI, and explains it to me in Korean, with low-pressure openers in simple English to say out loud, and a graceful way to end the chat. And Kkuk notices we both speak Korean. It's told not to look them up or remember them. Two personal AIs broker an introduction, with no server and no matching algorithm."
+**0:35–1:05 킥 ① 내 AI가 나를 소개 + 배지 테스트** (Your AI → Claude ↗ 버튼, 프롬프트가 채워진 채 열림 → 답 복사 → Make my card → 배지 테스트 경고)
+자막: **① Your AI introduces you**
+"One tap opens my AI with the prompt already in. It knows me, so it writes my attendee card in my voice. But my AI knows more about me than belongs on a badge. Kkuk's badge test checks the card on my phone and asks before anything personal goes public. It never blocks me: it's my card."
 
-**2:50–3:20 도장과 회고** (세션 페이지 → I was here → Plan의 recap)
-"When I make it to a session, I press 꾹, a stamp. After CHI, my AI turns my stamps into a recap."
+**1:05–2:05 킥 ② AI Hi (가장 길게)** (My card의 공유 설정과 영수증 → QR → 상대 카드 열기 → AI Hi → ChatGPT ↗ → 답변)
+자막: **② AI Hi! Your AIs say hi first**
+"Sharing is my choice. My plan is off by default, I decide whether people may ask their AI about me, and my card expires when I say. Every share shows a receipt of exactly what leaves my phone.
+We swap cards by QR. Kkuk shows what we share, the sessions we'll both be at, and that we both speak Korean. Then one tap sends both cards to my AI. It's told not to look Alex up and not to remember them.
+My AI explains Alex to me in Korean, gives me low-pressure openers in simple English to say out loud, and even a graceful way to end the chat. Two personal AIs broker an introduction, with no server and no matching algorithm."
 
-**3:20–3:45 마무리** (About 페이지, 다크 모드, 오프라인)
-"Free with any AI, no account, no tracking, no backend. Works offline, follows live room changes, zero automated accessibility violations in light and dark mode. Your AI does the knowing, Kkuk does the organising, and you do the meeting."
+**2:05–2:40 킥 ③ 나에게 맞는 일정** (Make it work for me 체크: Small talk is hard / English isn't my first language, My language: 한국어 → 일정 프롬프트 → 답 붙여넣기 → My plan의 겹침 질문)
+자막: **③ Your AI plans your week**
+"I tell Kkuk what I need: small talk is hard for me, English isn't my first language. Every prompt adapts. My AI picks one session per slot, with a reason, plus one wildcard outside my bubble. Where two picks clash, Kkuk asks one question: which would I regret missing more?"
+
+**2:40–3:20 학회 당일: Today 화면** (Today 탭 → 지금 세션 카드에서 "꾹 I'm here" → 다음 방과 남은 시간 → 타임라인의 빈 시간대 추천을 꾹 → Say hi today의 AI Hi)
+자막: **On the day**
+"On the day, Kkuk is one screen. What's on now and where, with a stamp when I make it: 꾹. My next room and how long I have. An open slot gets my best match, one tap to add. And it tells me who I'll run into today, so AI Hi is ready before the coffee break."
+
+**3:20–3:35 도장과 회고** (Plan의 recap 카드 → AI 답변)
+"After CHI, my AI turns my stamps into a recap and the threads worth following up."
+
+**3:35–4:00 마무리** (How it works 화면의 네 타일 → About의 What left this phone → 다크 모드)
+자막: **④ Keep your own data**
+"Your AI introduces you. Your AIs say hi first. Your AI plans your week. And nothing leaves your phone without a receipt. Free with any AI, no account, no tracking, works offline, and zero automated accessibility violations in light and dark mode. Your AI does the knowing, Kkuk does the organising, and you do the meeting."
 
 ### 녹화 팁
 - 미리 한 번 돌려서 AI 답변을 받아 두면, 녹화 때 기다리는 시간을 편집으로 자를 수 있어요.
+- **콜드 오픈용 AI Hi 답변을 먼저 받아 두세요.** 영상의 첫 장면이에요. 답변에서 한국어 설명과 영어 첫마디가 한 화면에 보이게 스크롤해 두면 좋아요.
+- Today 장면은 예시 참석자(Mina)로 찍으면 바로 "지금 세션"이 보여요. 첫 화면에서 "See it in 10 seconds"를 누르세요.
+- 자막(킥 이름표)은 영상 편집 앱(예: CapCut, iMovie)에서 넣으면 돼요. 나머지 문장은 자막 없이 내레이션만으로 충분해요.
+- 내레이션은 천천히 읽으면 약 4분이에요. 5분을 넘기면 콜드 오픈과 Today 장면은 살리고 회고(3:20–3:35)를 줄이세요.
 - 상대 카드는 제가 만든 예시 링크(아래)를 쓰면 돼요. 실제 친구가 있으면 더 좋고요.
-- 예시 상대 카드 (Alex, 다크패턴 연구자, 관련 세션 3개 포함). 다른 브라우저나 시크릿 창에서 여세요:
-  https://tbtt565.github.io/kkuk-chi/#/c/eyJ2IjoxLCJlIjoiY2hpMjAyNiIsIm4iOiJBbGV4IiwibCI6IkkgZGVzaWduIGNoZWNrb3V0IGZsb3dzIHRoYXQgZG9uJ3QgdHJpY2sgcGVvcGxlIiwiZyI6WyJkYXJrIHBhdHRlcm5zIiwiZS1jb21tZXJjZSIsImRlc2lnbiBldGhpY3MiXSwiYSI6Im15IGF1ZGl0IG9mIDIwMCBzaG9wcGluZyBhcHBzIiwiayI6InBzeWNob2xvZ2lzdHMgd2hvIG1vZGVsIGhvdyBwZW9wbGUgY2hvb3NlIiwiaSI6IjRsdm0uYjguN2VvIn0
+- 예시 상대 카드 (Alex, 다크패턴 연구자, 관련 세션 3개, 한국어 가능). 다른 브라우저나 시크릿 창에서 여세요:
+  https://tbtt565.github.io/kkuk-chi/#/c/eyJ2IjoxLCJlIjoiY2hpMjAyNiIsIm4iOiJBbGV4IiwibCI6IkkgZGVzaWduIGNoZWNrb3V0IGZsb3dzIHRoYXQgZG9uJ3QgdHJpY2sgcGVvcGxlIiwiZyI6WyJkYXJrIHBhdHRlcm5zIiwiZS1jb21tZXJjZSIsImRlc2lnbiBldGhpY3MiXSwiYSI6Im15IGF1ZGl0IG9mIDIwMCBzaG9wcGluZyBhcHBzIiwiayI6InBzeWNob2xvZ2lzdHMgd2hvIG1vZGVsIGhvdyBwZW9wbGUgY2hvb3NlIiwieiI6WyJFbmdsaXNoIiwi7ZWc6rWt7Ja0IiwiRGV1dHNjaCJdLCJpIjoiNGx2bS5iOC43ZW8ifQ
