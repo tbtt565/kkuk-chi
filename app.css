@@ -344,3 +344,4 @@ textarea { resize: vertical; line-height: 1.45; margin-top: 10px; }
 .meet-d .meet { margin-top: 6px; }
 .lang-sel { display: flex; gap: 10px; align-items: center; font-weight: 650; margin-top: 14px; }
 .lang-sel select { max-width: 60vw; width: auto; }
+.kick-sub { display: block; font-size: 13px; font-weight: 600; opacity: 0.85; margin-top: 2px; }

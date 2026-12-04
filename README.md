@@ -14,7 +14,7 @@ So Kkuk never calls an AI. It writes prompts you paste into yours, and turns the
 
 1. **Your AI introduces you.** It writes your attendee card in your voice: a tagline, interest tags, "ask me about", "I'd love to meet". Your card is how you show up at CHI.
 2. **Your AI plans your week.** Up to 27 sessions run at once. Kkuk shortlists ~90 of ~450 sessions *on your phone*, your AI picks one per slot with a reason for each, plus one deliberate wildcard outside your bubble.
-3. **Your AIs meet first.** Swap cards by QR or link. Kkuk builds a prompt from their card (written by their AI) and yours; your AI tells you where you genuinely connect, three openers in your voice, and where to catch them.
+3. **AI Hi! Your AIs say hi first.** Swap cards by QR or link. Kkuk builds a prompt from their card (written by their AI) and yours; your AI tells you where you genuinely connect, three openers in your voice, and where to catch them.
 4. **Kkuk what you make it to.** Stamp the sessions you actually attend. Afterwards, your AI turns your stamps into a recap and next steps.
 
 ## Features

@@ -224,7 +224,7 @@ function viewHome() {
     </a>
     <a class="kick hot" href="#/people">
       <span class="kick-n num">3</span>
-      <h2>Your AIs meet first</h2>
+      <h2>AI Hi! <small class="kick-sub">Your AIs say hi first</small></h2>
       <p>Swap cards by QR. Your AI reads theirs, written by their AI, and tells you where you connect and how to say hi.</p>
       <span class="kick-go">${nPeople ? `My people (${nPeople})` : 'How it works'} →</span>
     </a>
@@ -599,7 +599,7 @@ function viewMe() {
   <form class="card share-opts" id="share-opts">
     <h2 class="h-small">What my card shares</h2>
     <label class="toggle"><input type="checkbox" name="plan" ${o.plan ? 'checked' : ''}><span><b>Include my plan</b><small>Anyone who scans it sees when and where you’ll be. Off by default.</small></span></label>
-    <label class="toggle"><input type="checkbox" name="ai" ${o.ai ? 'checked' : ''}><span><b>OK to ask their AI about me</b><small>Lets people use “Your AIs meet first” with your card. Their AI is told not to look you up or remember you.</small></span></label>
+    <label class="toggle"><input type="checkbox" name="ai" ${o.ai ? 'checked' : ''}><span><b>OK to ask their AI about me</b><small>Lets people use “AI Hi” with your card. Their AI is told not to look you up or remember you.</small></span></label>
     <label class="sel">Card expires <select name="exp">${Object.entries(EXPIRY)
       .map(([k, v]) => `<option value="${k}" ${o.exp === k ? 'selected' : ''}>${v.label}</option>`)
       .join('')}</select></label>
@@ -733,10 +733,10 @@ function recapText() {
 
 function meetBlock(key) {
   return `<section class="card meet">
-    <h2 class="meet-h">Your AIs meet first</h2>
+    <h2 class="meet-h">AI Hi! <small class="kick-sub">Your AIs say hi first</small></h2>
     <p class="fine">Their AI wrote this card. Yours knows you. Copy this into your AI and it tells you where you two connect and how to open the conversation.</p>
     ${receipt(['Their card, which they chose to share and to allow AI intros for', 'Sessions you will both attend, if they shared their plan', 'Your card'], ['No online lookup: your AI is told not to search for them', 'No memory: your AI is told not to save them'])}
-    <div class="row"><button type="button" class="btn primary" data-act="meet" data-key="${key}">Copy for my AI</button>${aiButtons('meet:' + key)}</div>
+    <div class="row"><button type="button" class="btn primary" data-act="meet" data-key="${key}">Copy AI Hi prompt</button>${aiButtons('meet:' + key)}</div>
   </section>`;
 }
 
