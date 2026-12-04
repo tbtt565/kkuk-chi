@@ -19,6 +19,7 @@ So Kkuk never calls an AI. It writes prompts you paste into yours, and turns the
 
 ## Features
 
+- **Today:** Home is the conference day itself: the session on now with a one-tap 꾹 stamp, your next room and how long until it starts, your day as a timeline with your best match for each open slot, and people from your cards you'll run into today, one tap from AI Hi. Outside the conference it previews a day on the real programme. The explainer lives on its own page (`#/how`).
 - Browse by day and time slot, with search across the whole week (titles, authors, affiliations, rooms) and type filter.
 - Choice-overload aware: each slot shows 5 sessions first (your matches on top), the rest one tap away; clashes in your plan are shown as one decision ("which would you regret missing more?").
 - Session pages with talks, authors, abstracts, award badges, ACM DL links, "from your people" (who you know plans to be there).

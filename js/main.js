@@ -26,6 +26,7 @@ const app = {
   live: null,
   aiReply: null, // last parsed AI answer waiting for confirmation
   browseOpen: new Set(), // time slots the user expanded
+  homeDay: null, // the day Home shows, if you picked one
 };
 
 // ---------- state ----------
@@ -178,17 +179,15 @@ function ledgerSummary() {
   return n ? `<b class="num">${n}</b> ${n === 1 ? 'thing' : 'things'} left this phone, all by your choice.` : 'Nothing has left this phone yet.';
 }
 
+// Home is for using Kkuk, not reading about it. First visit: three ways in. After that: today.
 function viewHome() {
-  const c = app.programme.conf;
-  const ids = pickedIds();
-  const d = days();
-  const maxParallel = Math.max(...countBySlot().values());
-  const now = Date.now();
-  const mine = ids.map((id) => app.byId.get(id)).sort((a, b) => a.s - b.s);
-  const next = mine.find((s) => s.e > now) || mine[0];
-  const stamped = ids.filter((id) => app.state.stamps[id]).length;
   const prof = app.state.prefs.profile;
-  const nPeople = Object.keys(app.state.people || {}).length;
+  if (!prof && !pickedIds().length && !app.state.demo) return viewWelcome();
+  return viewToday();
+}
+
+function viewWelcome() {
+  const c = app.programme.conf;
   return `
   <header class="hero">
     <div class="hero-ring" aria-hidden="true">${ringSvg()}</div>
@@ -197,18 +196,144 @@ function viewHome() {
       <h1>Your AI already knows you.</h1>
       <p class="hero-sub">Let it introduce you, plan your week, and meet other people’s AIs before you do.</p>
     </div>
-    <div class="hero-kkuki">${kkukiSvg(ids.length ? 'happy' : 'basic', 'tie', 86)}</div>
+    <div class="hero-kkuki">${kkukiSvg('basic', 'tie', 86)}</div>
   </header>
   ${editionNote()}
-  ${!prof && !app.state.demo ? `<div class="demo-cta"><button type="button" class="btn primary wide" data-act="demo-on">See it in 10 seconds: try an example attendee</button><p class="fine center">No AI needed. Your own data is set aside and comes back when you leave the example.</p></div>` : ''}
-  ${prof ? `<a class="card-link" href="#/me" aria-label="Open my card">${cardHtml(prof, { mine: true, compact: true })}</a>` : ''}
+  <div class="demo-cta"><button type="button" class="btn primary wide" data-act="demo-on">See it in 10 seconds: try an example attendee</button></div>
+  <div class="start">
+    <a class="btn primary" href="#/ai">Let my AI introduce me</a>
+    <a class="btn" href="#/browse">Browse sessions</a>
+  </div>
+  <p class="center how-link"><a href="#/how">How Kkuk works →</a></p>
+  ${footer()}`;
+}
 
-  <section class="card comfort-card">
-    <h2>Make it work for me</h2>
-    <p class="fine">Tell Kkuk what you need. Every prompt your AI gets adapts: gentler days, low-pressure openers, simple English. Stays on this phone.</p>
-    ${comfortChips()}
-  </section>
+// "Now" during CHI is the real clock. Outside CHI, Kkuk previews a conference day as if it were happening.
+function todayClock() {
+  const ds = days();
+  const real = dayKey(Date.now(), tz());
+  if (ds.includes(real)) return { day: app.homeDay || real, now: app.homeDay && app.homeDay !== real ? null : Date.now(), live: true };
+  const mine = pickedIds().map((id) => app.byId.get(id)).sort((x, y) => x.s - y.s);
+  const day = app.homeDay || (mine[0] ? dayKey(mine[0].s, tz()) : ds[0]);
+  const onDay = (list) => list.filter((x) => dayKey(x.s, tz()) === day);
+  const first = onDay(mine)[0] || onDay(app.programme.sessions.filter((x) => x.c.length).sort((x, y) => x.s - y.s))[0];
+  return { day, now: first ? first.s + 10 * 60000 : null, live: false };
+}
+const inMin = (ms) => {
+  const m = Math.max(0, Math.round(ms / 60000));
+  return m < 60 ? `in ${m} min` : `in ${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
+};
 
+function viewToday() {
+  const c = app.programme.conf;
+  const ds = days();
+  const { day, now, live } = todayClock();
+  const prof = app.state.prefs.profile;
+  const onDay = (x) => dayKey(x.s, tz()) === day;
+  const mine = pickedIds().map((id) => app.byId.get(id)).filter(onDay).sort((x, y) => x.s - y.s || x.e - y.e);
+  const t = now ?? -Infinity;
+  const current = mine.filter((x) => x.s <= t && t < x.e);
+  const next = mine.find((x) => x.s > t);
+  const big = current[0] || next;
+
+  // Open slots ahead: a talk slot today with nothing planned, and your best match in it.
+  const slotStarts = [...new Set(app.programme.sessions.filter((x) => x.c.length && onDay(x)).map((x) => x.s))].sort((x, y) => x - y);
+  const open = slotStarts
+    .filter((st) => st >= t && !mine.some((m) => m.s <= st && st < m.e))
+    .map((st) => {
+      const best = app.programme.sessions.filter((x) => x.s === st && x.c.length).sort((x, y) => (app.scores.get(y.id) || 0) - (app.scores.get(x.id) || 0))[0];
+      return best && (app.scores.get(best.id) || 0) > 0 ? { at: st, s: best, open: true } : null;
+    })
+    .filter(Boolean)
+    .slice(0, 3);
+  const timeline = [...mine.map((x) => ({ at: x.s, s: x })), ...open].sort((x, y) => x.at - y.at);
+  const tl = (row) => {
+    const x = row.s;
+    if (row.open)
+      return `<li class="tl open"><span class="tl-time num">${hm(x.s, tz())}</span><div class="tl-body"><span class="tl-tag">Open slot · your best match</span><a href="#/s/${x.id}">${esc(x.n)}</a><small>${esc(roomOf(x))}</small></div>${kkukButton(x, 'small')}</li>`;
+    const state = app.state.stamps[x.id] ? 'done' : x.e <= t ? 'past' : x.s <= t ? 'now' : '';
+    return `<li class="tl ${state}"><span class="tl-time num">${hm(x.s, tz())}</span><div class="tl-body">${state === 'now' ? '<span class="tl-tag now">Now</span>' : ''}<a href="#/s/${x.id}">${esc(x.n)}</a><small>${esc(roomOf(x))}</small></div><span class="tl-mark" aria-label="${app.state.stamps[x.id] ? 'Stamped' : ''}">${app.state.stamps[x.id] ? '꾹' : ''}</span></li>`;
+  };
+
+  // People you may run into today, from the plans they chose to share.
+  const todayIds = new Set(app.programme.sessions.filter(onDay).map((x) => x.id));
+  const myIds = new Set(mine.map((x) => x.id));
+  const people = Object.entries(app.state.people || {})
+    .map(([key, x]) => {
+      const where = x.ids.map(Number).filter((id) => todayIds.has(id)).map((id) => app.byId.get(id)).filter(Boolean).sort((p, q) => p.s - q.s);
+      const up = where.filter((w) => w.e > t);
+      const both = up.find((w) => myIds.has(w.id));
+      return { key, x, at: both || up[0], both: !!both };
+    })
+    .filter((p) => p.at)
+    .sort((p, q) => q.both - p.both || p.at.s - q.at.s)
+    .slice(0, 3);
+
+  const bigCard = big
+    ? `<section class="now-card ${current.length ? 'is-now' : ''}">
+        <p class="now-when num">${current.length ? `Now · until ${hm(big.e, tz())}` : `Next · ${hm(big.s, tz())}${now ? ` · ${inMin(big.s - t)}` : ''}`}</p>
+        <h2><a href="#/s/${big.id}">${esc(big.n)}</a></h2>
+        <p class="now-room">${esc(roomOf(big))}</p>
+        ${current.length > 1 ? `<p class="now-also">Also now in your plan: ${current.slice(1).map((x) => `<a href="#/s/${x.id}">${esc(x.n)}</a>`).join(', ')}. Pick one.</p>` : ''}
+        ${peopleAt(big.id).length ? `<p class="now-also">${esc(peopleAt(big.id).join(', '))} will be there too.</p>` : ''}
+        <div class="row">
+          ${current.length ? `<button type="button" class="btn now-stamp ${app.state.stamps[big.id] ? 'on' : ''}" data-act="stamp" data-id="${big.id}" aria-pressed="${!!app.state.stamps[big.id]}"><span aria-hidden="true">꾹</span> ${app.state.stamps[big.id] ? 'Stamped' : 'I’m here'}</button>` : ''}
+          <a class="btn ${current.length ? '' : 'primary'}" href="#/s/${big.id}">Details</a>
+          ${current.length && next ? `<span class="now-then num">Then ${hm(next.s, tz())} · ${esc(roomOf(next))}</span>` : ''}
+        </div>
+      </section>`
+    : `<section class="now-card empty">
+        <p class="now-when">${mine.length ? 'Done for today' : 'Nothing planned this day'}</p>
+        <h2>${mine.length ? 'Nothing left in your plan today.' : 'Your day is open.'}</h2>
+        <div class="row"><a class="btn primary" href="#/ai">Ask my AI</a><a class="btn" href="#/browse?d=${day}">Browse this day</a></div>
+      </section>`;
+
+  return `
+  <header class="today-head">
+    <div>
+      <p class="eyebrow">Kkuk for ${esc(c.short)}</p>
+      <h1>${live && !app.homeDay ? 'Today' : dayLabel(day, true)}</h1>
+      <p class="sub num">${live && !app.homeDay ? `${dayLabel(day, true)} · ` : ''}Day ${ds.indexOf(day) + 1} of ${ds.length}</p>
+    </div>
+    <a class="me-chip" href="#/me" aria-label="${prof ? 'Show my card and QR code' : 'Make my card'}">${kkukiSvg('happy', 'tie', 44)}<span>${prof ? 'My card' : 'Make card'}</span></a>
+  </header>
+  ${live ? editionNote() : `<p class="note" role="note">Preview with the real ${esc(c.short)} programme, as if it were <b class="num">${now ? hm(now, tz()) : 'the morning'}</b> on this day. During the conference this screen runs on the real clock.</p>`}
+  <nav class="day-chips" aria-label="Conference days">${ds.map((d) => `<button type="button" class="chip-btn ${d === day ? 'on' : ''}" data-act="home-day" data-day="${d}" aria-pressed="${d === day}">${dayLabel(d)}</button>`).join('')}</nav>
+  ${bigCard}
+  ${
+    timeline.length
+      ? `<section class="card"><h2 class="h-small">Your day</h2><ol class="timeline">${timeline.map(tl).join('')}</ol>
+         ${mine.length ? `<p class="fine"><a href="#/plan">Whole plan →</a></p>` : ''}</section>`
+      : ''
+  }
+  ${
+    people.length
+      ? `<section class="card"><h2 class="h-small">Say hi today</h2><ul class="hi-list">${people
+          .map(
+            (p) => `<li><b>${esc(p.x.profile.name || 'Someone you met')}</b> <span class="fine">${p.both ? 'You’ll both be at' : 'Will be at'} <a href="#/s/${p.at.id}">${esc(p.at.n)}</a> · ${hm(p.at.s, tz())}</span>
+              ${p.x.allowAi === false ? '<span class="fine">Prefers no AI intros</span>' : `<a class="hi-go" href="#/people">AI Hi →</a>`}</li>`,
+          )
+          .join('')}</ul></section>`
+      : ''
+  }
+  <nav class="quick" aria-label="Quick actions">
+    <a href="#/me">${prof ? 'Show my QR' : 'Make my card'}</a>
+    <a href="#/browse?d=${day}">Browse this day</a>
+    <a href="#/people">People</a>
+    <a href="#/how">How it works</a>
+  </nav>
+  ${footer()}`;
+}
+
+// The explainer lives here, one tap from Home, so Home can be the app.
+function viewHow() {
+  const ids = pickedIds();
+  const prof = app.state.prefs.profile;
+  const nPeople = Object.keys(app.state.people || {}).length;
+  const maxParallel = Math.max(...countBySlot().values());
+  return `
+  <header class="page-head"><p class="eyebrow">Bring your own AI</p><h1>How Kkuk works</h1>
+    <p class="sub">A conference app can’t run a personal AI for you. The AI you already talk to every day knows you. Kkuk writes the prompts, and turns its answers into your card, your plan and your introductions.</p></header>
   <section class="kicks" aria-label="What Kkuk does">
     <a class="kick" href="${prof ? '#/me' : '#/ai'}">
       <span class="kick-n num">1</span>
@@ -235,17 +360,8 @@ function viewHome() {
       <span class="kick-go">What left this phone →</span>
     </a>
   </section>
-
-  ${
-    ids.length
-      ? `<section class="card">
-      <h2 class="h-small">${now < next.s ? 'Your first session' : 'Next up'}</h2>
-      <ul class="slist">${sessionRow(next, { why: app.state.picks[next.id]?.why, showTime: true })}</ul>
-      <p class="stats num"><b>${ids.length}</b> planned · <b>${stamped}</b> stamped with 꾹</p>
-    </section>`
-      : ''
-  }
-  <p class="fine center stamp-note">And when you make it to a session, press <b>꾹</b> (kkuk): a stamp, like in a passport. ${plural(app.programme.sessions.length, 'session')} · ${d.length} days · ${esc(c.location)}</p>
+  <p class="fine center stamp-note">And when you make it to a session, press <b>꾹</b> (kkuk): a stamp, like in a passport.</p>
+  ${app.state.demo || prof ? '' : '<div class="demo-cta"><button type="button" class="btn primary wide" data-act="demo-on">See it in 10 seconds: try an example attendee</button></div>'}
   ${footer()}`;
 }
 
@@ -911,19 +1027,20 @@ async function render() {
   } else if (tab === 'me') html = viewMe();
   else if (tab === 'people') html = viewPeople();
   else if (tab === 'about' || tab === 'privacy') html = viewAbout();
+  else if (tab === 'how') html = viewHow();
   else html = viewHome();
   if (app.state.demo)
     html = `<div class="demo-bar" role="note"><span>You’re looking at an example attendee.</span><button type="button" class="btn" data-act="demo-off">Leave example</button></div>` + html;
   main.innerHTML = html;
   if (tab === 'privacy') requestAnimationFrame(() => $('#left')?.scrollIntoView());
   for (const a of document.querySelectorAll('.tabbar a')) {
-    const map = { s: '', p: 'people', c: 'people', me: 'people', about: 'home', privacy: 'home' };
+    const map = { s: '', p: 'people', c: 'people', me: 'people', about: 'home', privacy: 'home', how: 'home' };
     const on = a.dataset.tab === (tab in map ? map[tab] : tab);
     a.classList.toggle('on', on);
     if (on) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
-  const titles = { browse: 'Browse', ai: 'Your AI', plan: 'My plan', about: 'About', s: 'Session', p: 'Shared plan', c: 'Card', me: 'My card', people: 'People' };
+  const titles = { browse: 'Browse', ai: 'Your AI', plan: 'My plan', about: 'About', s: 'Session', p: 'Shared plan', c: 'Card', me: 'My card', people: 'People', how: 'How it works' };
   document.title = `${titles[tab] ? titles[tab] + ' · ' : ''}Kkuk for ${app.programme.conf.short}`;
   if (!render.keepScroll) window.scrollTo(0, 0);
   render.keepScroll = false;
@@ -963,7 +1080,7 @@ function toggleKkuk(id, btn) {
   }
   const clash = on && pickedIds().some((o) => o !== id && overlaps(app.byId.get(o), s));
   toast(on ? (clash ? 'Kkuk! Heads up: it overlaps another session in your plan.' : 'Kkuk! Added to your plan.') : 'Removed from your plan.');
-  if (parseHash().parts[0] === 'plan') {
+  if (['plan', undefined].includes(parseHash().parts[0])) {
     render.keepScroll = true;
     render.focus = false;
     render();
@@ -1009,6 +1126,12 @@ document.addEventListener('click', async (e) => {
     app.state.ledger = [];
     persist();
     render.keepScroll = true;
+    return render();
+  }
+  if (act === 'home-day') {
+    app.homeDay = el.dataset.day;
+    render.keepScroll = true;
+    render.focus = false;
     return render();
   }
   if (act === 'kkuk') {
