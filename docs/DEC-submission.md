@@ -97,6 +97,16 @@ No accounts, cookies, analytics, ads or backend: it is a static site, and everyt
 
 (그러다 깨달았어요. 매일 대화하는 내 AI는 이미 내 관심사를 알아요. 학회 앱이 모두에게 개인 AI를 돌려줄 순 없지만, 그럴 필요도 없어요. Kkuk은 AI를 직접 부르지 않아요. 프롬프트를 쓰고, 아는 건 내 AI가 해요.)
 
+### 0:50–1:02 내 언어로 (새로 추가, 약 12초)
+📱 09 앞 12초 (🌐 → 한국어 → 아랍어)
+🏷 **Kkuk speaks your language**
+
+> "So Kkuk speaks my language too. Every screen comes in 24 languages, and my AI answers in mine. Only the cards stay in English, so everyone at CHI can read them."
+
+(그래서 Kkuk도 내 언어로 말해요. 모든 화면이 24개 언어로 나오고, 내 AI도 내 언어로 답해요. 카드만 학회의 모두가 읽을 수 있게 영어로 둬요.)
+
+(이 장면이 들어가서 뒤 시간이 약 12초씩 밀려요. 전체 약 4분 10초, 5분 제한 안이에요.)
+
 ### 0:50–1:15 킥 ① 내 AI가 나를 소개
 📱 02 → 03 앞부분(배지 테스트 경고 → 이메일 지우고 통과)
 🏷 **① Your AI introduces you**
