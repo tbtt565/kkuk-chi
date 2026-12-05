@@ -753,7 +753,7 @@ function viewCard(payload) {
   const newOnes = list.filter((s) => !picked(s.id));
   app.pendingCard = card;
   return `
-  <header class="page-head"><p class="eyebrow">Shared with Kkuk</p></header>
+  <header class="page-head"><p class="eyebrow">Shared with Kkuk</p><h1 class="sr">${esc(card.profile.name ? `${card.profile.name}’s card` : 'A shared card')}</h1></header>
   ${cardHtml(card.profile)}
   ${
     common.tags.length || common.sessions.length || common.langs?.length
