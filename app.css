@@ -420,3 +420,4 @@ textarea { resize: vertical; line-height: 1.45; margin-top: 10px; }
 .lang-list button[aria-current='true'] { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
 .lang-list button[aria-current='true']::after { content: ' ✓'; }
 main { padding-top: 6px; }
+html:lang(ko) body { word-break: keep-all; overflow-wrap: break-word; }

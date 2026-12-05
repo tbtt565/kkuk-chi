@@ -13,6 +13,7 @@ import qrcode from '../vendor/qrcode.js';
 import { badgeTest, adviceFor, EXPIRY, expiryDay } from './guard.js';
 import { COMFORT, LANGUAGES, comfortRules as baseRules } from './comfort.js';
 // Your AI answers in the language you picked (the prompt itself stays in English).
+const arw = () => (document.documentElement.dir === 'rtl' ? '←' : '→');
 const aiLang = () => app.state.prefs.lang || langName();
 const comfortRules = (keys, kind) => baseRules(keys, kind, aiLang());
 const nSess = (n) => tn(n, '{n} session', '{n} sessions');
@@ -209,7 +210,7 @@ function viewWelcome() {
     <a class="btn primary" href="#/ai">${t('Let my AI introduce me')}</a>
     <a class="btn" href="#/browse">${t('Browse sessions')}</a>
   </div>
-  <p class="center how-link"><a href="#/how">${t('How Kkuk works')} →</a></p>
+  <p class="center how-link"><a href="#/how">${t('How Kkuk works')} ${arw()}</a></p>
   ${footer()}`;
 }
 
@@ -308,7 +309,7 @@ function viewToday() {
   ${
     timeline.length
       ? `<section class="card"><h2 class="h-small">${t('Your day')}</h2><ol class="timeline">${timeline.map(tl).join('')}</ol>
-         ${mine.length ? `<p class="fine"><a href="#/plan">${t('Whole plan')} →</a></p>` : ''}</section>`
+         ${mine.length ? `<p class="fine"><a href="#/plan">${t('Whole plan')} ${arw()}</a></p>` : ''}</section>`
       : ''
   }
   ${
@@ -316,7 +317,7 @@ function viewToday() {
       ? `<section class="card"><h2 class="h-small">${t('Say hi today')}</h2><ul class="hi-list">${people
           .map(
             (p) => `<li><b>${esc(p.x.profile.name || t('Someone you met'))}</b> <span class="fine">${t(p.both ? 'You’ll both be at {session}' : 'Will be at {session}', { session: `<a href="#/s/${p.at.id}">${esc(p.at.n)}</a>` })} · ${hm(p.at.s, tz())}</span>
-              ${p.x.allowAi === false ? `<span class="fine">${t('Prefers no AI intros')}</span>` : `<a class="hi-go" href="#/people">${t('AI Hi')} →</a>`}</li>`,
+              ${p.x.allowAi === false ? `<span class="fine">${t('Prefers no AI intros')}</span>` : `<a class="hi-go" href="#/people">${t('AI Hi')} ${arw()}</a>`}</li>`,
           )
           .join('')}</ul></section>`
       : ''
@@ -344,25 +345,25 @@ function viewHow() {
       <span class="kick-n num">1</span>
       <h2>${t('Your AI introduces you')}</h2>
       <p>${t('The AI that knows you writes your attendee card, in your voice. A badge test checks it before anyone sees it.')}</p>
-      <span class="kick-go">${prof ? t('Open my card') : t('Let my AI introduce me')} →</span>
+      <span class="kick-go">${prof ? t('Open my card') : t('Let my AI introduce me')} ${arw()}</span>
     </a>
     <a class="kick" href="${ids.length ? '#/plan' : '#/ai'}">
       <span class="kick-n num">2</span>
       <h2>${t('Your AI plans your week')}</h2>
       <p>${t('Up to {n} sessions run at once. Your AI picks one per slot, with a reason, and one wildcard outside your bubble.', { n: `<b class="num">${maxParallel}</b>` })}</p>
-      <span class="kick-go">${ids.length ? t('My plan ({n})', { n: ids.length }) : t('Plan my week')} →</span>
+      <span class="kick-go">${ids.length ? t('My plan ({n})', { n: ids.length }) : t('Plan my week')} ${arw()}</span>
     </a>
     <a class="kick hot" href="#/people">
       <span class="kick-n num">3</span>
       <h2>${t('AI Hi!')} <small class="kick-sub">${t('Your AIs say hi first')}</small></h2>
       <p>${t('Swap cards by QR. Your AI reads theirs, written by their AI, and tells you where you connect and how to say hi.')}</p>
-      <span class="kick-go">${nPeople ? t('My people ({n})', { n: nPeople }) : t('How it works')} →</span>
+      <span class="kick-go">${nPeople ? t('My people ({n})', { n: nPeople }) : t('How it works')} ${arw()}</span>
     </a>
     <a class="kick shield" href="#/privacy">
       <span class="kick-n" aria-hidden="true">🔒</span>
       <h2>${t('Keep your own data')}</h2>
       <p>${t('No account, no server. Every prompt shows a receipt.')} ${ledgerSummary()}</p>
-      <span class="kick-go">${t('What left this phone')} →</span>
+      <span class="kick-go">${t('What left this phone')} ${arw()}</span>
     </a>
   </section>
   <p class="fine center stamp-note">${t('And when you make it to a session, press {kkuk} (kkuk): a stamp, like in a passport.', { kkuk: '<b>꾹</b>' })}</p>
@@ -594,7 +595,7 @@ function viewAi() {
     <label for="intro-reply" class="lbl">${t('Paste your AI’s answer')}</label>
     <textarea id="intro-reply" rows="4" placeholder="${t('Paste the whole answer. Extra text around the JSON is fine.')}"></textarea>
     <button type="button" class="btn primary wide" data-act="read-intro">${t('Make my card')}</button>
-    <div id="intro-out">${prof ? cardHtml(prof, { mine: true, compact: true }) + `<p class="fine center"><a href="#/me">${t('Open, edit or share your card')} →</a></p>` : ''}</div>
+    <div id="intro-out">${prof ? cardHtml(prof, { mine: true, compact: true }) + `<p class="fine center"><a href="#/me">${t('Open, edit or share your card')} ${arw()}</a></p>` : ''}</div>
     <details class="peek"><summary>${t('Rather write it yourself?')}</summary>
       <label for="interests" class="sr">${t('Your interests')}</label>
       <textarea id="interests" rows="4" placeholder="${t('e.g. Psychology + data science. Consumer decision-making, persuasion and dark patterns, LLM agents that simulate users.')}">${esc(p.interests)}</textarea>
@@ -995,7 +996,7 @@ function viewAbout() {
     ${
       (app.state.ledger || []).length
         ? `<ol class="ledger">${app.state.ledger
-            .map((x) => `<li><span class="num">${new Date(x.at).toLocaleString(locale(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span> ${esc(t(x.what, { name: x.name || '' }))} <b>→ ${esc(t(x.to))}</b></li>`)
+            .map((x) => `<li><span class="num">${new Date(x.at).toLocaleString(locale(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span> ${esc(t(x.what, { name: x.name || '' }))} <b>${arw()} ${esc(t(x.to))}</b></li>`)
             .join('')}</ol><p><button type="button" class="link" data-act="clear-ledger">${t('Clear this list')}</button></p>`
         : `<p class="guard ok">${t('Nothing yet. Kkuk has sent nothing anywhere.')}</p>`
     }
