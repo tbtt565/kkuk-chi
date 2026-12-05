@@ -18,6 +18,15 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="#/" aria-label="Kkuk for CHI"><span class="brand-dot" aria-hidden="true">꾹</span><span>Kkuk <small>for CHI</small></span></a>
+    <button type="button" id="lang-btn" class="lang-btn" aria-haspopup="dialog" aria-controls="lang-dlg"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg><span id="lang-cur">English</span></button>
+  </header>
+  <dialog id="lang-dlg" class="lang-dlg" aria-labelledby="lang-title">
+    <div class="lang-dlg-head"><h2 id="lang-title">Language</h2><button type="button" class="lang-x" data-close aria-label="Close">×</button></div>
+    <p id="lang-note" class="fine">Screens and your AI’s answers switch to this language. Cards stay in English.</p>
+    <ul id="lang-list" class="lang-list"></ul>
+  </dialog>
   <main id="main" tabindex="-1">
     <p class="loading" role="status">Loading the CHI programme…</p>
   </main>

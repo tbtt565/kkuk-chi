@@ -1,4 +1,5 @@
 // Kkuki (the Kkuk mascot) and the stamp, ported from Kkuk (꾹) itinerary pages.
+import { t } from './i18n.js';
 // "꾹" (kkuk) is the Korean sound of pressing something firmly: pressing a stamp.
 
 
@@ -27,7 +28,7 @@ export function kkukiSvg(face = 'basic', outfit = 'none', size = 96) {
     outfit === 'tie'
       ? '<path d="M41 52 h9 l-2 6 l4 19 l-6 7 l-6 -7 l4 -19 z" fill="#D4FF3F" stroke="#0E1A5C" stroke-width="1.5" stroke-linejoin="round" transform="rotate(-22 46 60)"/>'
       : '';
-  return `<svg class="kkuki" width="${size}" height="${h}" viewBox="0 -6 120 146" role="img" aria-label="Kkuki, the Kkuk mascot" style="display:block;overflow:visible">
+  return `<svg class="kkuki" width="${size}" height="${h}" viewBox="0 -6 120 146" role="img" aria-label="${t('Kkuki, the Kkuk mascot')}" style="display:block;overflow:visible">
 <g fill="none" stroke="#FFFFFF" stroke-linecap="round"><path d="M30 84 q-12 3 -11 15" stroke-width="13"/><path d="M90 84 q12 3 11 15" stroke-width="13"/></g>
 <g fill="#FFFFFF"><rect x="46" y="27" width="28" height="32" rx="10"/><rect x="23" y="45" width="74" height="76" rx="29"/><rect x="19" y="107" width="82" height="22" rx="9"/><circle cx="60" cy="24" r="20"/></g>
 <path d="M30 84 q-12 3 -11 15" fill="none" stroke="#2443F0" stroke-width="8" stroke-linecap="round"/>

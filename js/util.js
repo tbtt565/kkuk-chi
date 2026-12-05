@@ -1,3 +1,5 @@
+import { locale } from './i18n.js';
+
 // Small helpers: escaping and conference-local time.
 // All programme times are epoch ms; we show them in the conference's own time zone
 // (conf.tzOffset minutes east of UTC), whatever time zone the phone is set to.
@@ -6,7 +8,6 @@ export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const pad = (n) => String(n).padStart(2, '0');
 
 export function local(ms, tzOffset) {
@@ -20,12 +21,22 @@ export function hm(ms, tz) {
   const d = local(ms, tz);
   return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
 }
-const DOW_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-export function dayLabel(key, long = false) {
-  const [y, m, d] = key.split('-').map(Number);
-  const w = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-  return `${long ? DOW_LONG[w] : DOW[w]} ${d} ${MON[m - 1]}`;
+// Day names follow the language you picked.
+const fmt = new Map();
+function dayFmt(opts) {
+  const k = locale() + JSON.stringify(opts);
+  if (!fmt.has(k)) fmt.set(k, new Intl.DateTimeFormat(locale(), { timeZone: 'UTC', ...opts }));
+  return fmt.get(k);
 }
+const keyDate = (key) => {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d, 12));
+};
+export function dayLabel(key, long = false) {
+  return dayFmt({ weekday: long ? 'long' : 'short', day: 'numeric', month: 'short' }).format(keyDate(key));
+}
+export const dowShort = (key) => dayFmt({ weekday: 'short' }).format(keyDate(key));
+export const dayNum = (key) => dayFmt({ day: 'numeric' }).format(keyDate(key));
 export function dow(key) {
   const [y, m, d] = key.split('-').map(Number);
   return DOW[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
